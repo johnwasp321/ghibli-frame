@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghibli NFC Vinyl Player</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1b3b2b 0%, #0d1f16 100%);
+      color: #f4f7f5;
+      padding: 20px;
+      text-align: center;
+      transition: background 0.8s ease;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Ambient Floating Fireflies */
+    .fireflies {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .firefly {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #e9f59e;
+      border-radius: 50%;
+      box-shadow: 0 0 12px 3px rgba(233, 245, 158, 0.7);
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+      20% { opacity: 0.85; }
+      80% { opacity: 0.85; }
+      100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+    }
+
+    /* Main Glass Card */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 28px;
+      padding: 28px 22px 24px;
+      max-width: 390px;
+      width: 100%;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.45);
+    }
+
+    /* Spinning Vinyl */
+    .vinyl-wrap {
+      position: relative;
+      width: 185px;
+      height: 185px;
+      margin: 0 auto 20px;
+      cursor: pointer;
+    }
+    .vinyl {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle, #111 28%, #222 30%, #111 32%, #1d1d1d 45%, #111 47%, #222 60%, #111 100%);
+      border: 4px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 8s linear infinite;
+      animation-play-state: paused;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+      transition: transform 0.3s ease;
+    }
+    .vinyl.playing {
+      animation-play-state: running;
+    }
+    .vinyl-label {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: #4e8c68;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      border: 3px solid #111;
+      transition: background 0.6s ease;
+    }
+    .vinyl-hole {
+      width: 12px;
+      height: 12px;
+      background: #0d1f16;
+      border-radius: 50%;
+      position: absolute;
+    }
+
+    /* Tap-to-Start Overlay for Mobile Autoplay */
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: #fff;
+      transition: opacity 0.3s ease;
+      backdrop-filter: blur(2px);
+    }
+    .play-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    h1 { font-size: 1.35rem; margin-bottom: 5px; letter-spacing: 0.3px; }
+    p { font-size: 0.88rem; opacity: 0.78; margin-bottom: 18px; }
+
+    /* Compact Audio-Only YouTube Bar */
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      height: 54px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    iframe {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 220px; /* Crops out video frame, leaving controls */
+      border: 0;
+    }
+
+    /* Interactive Card Switcher & Shuffle */
+    .switcher-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.55;
+      margin-bottom: 10px;
+    }
+    .switcher {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .card-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 0;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .card-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+    .card-btn.active {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+    .shuffle-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f4f7f5;
+      padding: 9px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .shuffle-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="fireflies" id="fireflies"></div>
+
+  <div class="card">
+    <div class="vinyl-wrap" id="vinylWrap" title="Tap to start">
+      <div class="vinyl" id="vinyl">
+        <div class="vinyl-label" id="emoji">🍃</div>
+        <div class="vinyl-hole"></div>
+      </div>
+      <div class="play-overlay" id="playOverlay">▶ Tap Vinyl to Play</div>
+    </div>
+
+    <h1 id="title">Path of the Wind</h1>
+    <p id="subtitle">My Neighbor Totoro • Joe Hisaishi</p>
+
+    <div class="player-wrap">
+      <iframe id="ytplayer" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+
+    <div class="switcher-label">Frame Cards</div>
+    <div class="switcher" id="switcher"></div>
+    <button class="shuffle-btn" id="shuffleBtn">🎲 Random Frame Card</button>
+  </div>
+
+  <script>
+    // CUSTOMIZE YOUR 6 CARDS HERE:
+    const cards = {
+      totoro1: {
+        title: "Path of the Wind",
+        subtitle: "My Neighbor Totoro • Joe Hisaishi",
+        emoji: "🍃",
+        bg: "linear-gradient(135deg, #214e34 0%, #0e2417 100%)",
+        labelColor: "#5da271",
+        videoId: "fW9_n59f6uE"
+      },
+      noface1: {
+        title: "One Summer's Day",
+        subtitle: "Spirited Away • Joe Hisaishi",
+        emoji: "🎭",
+        bg: "linear-gradient(135deg, #1f3a3d 0%, #0c191a 100%)",
+        labelColor: "#488286",
+        videoId: "TK1Ij_-mank"
+      },
+      forest: {
+        title: "A Walk in the Woods",
+        subtitle: "Princess Mononoke • Joe Hisaishi",
+        emoji: "🌲",
+        bg: "linear-gradient(135deg, #284b26 0%, #10210f 100%)",
+        labelColor: "#639a5d",
+        videoId: "nBADF1LdP3g"
+      },
+      totoro2: {
+        title: "My Neighbor Totoro",
+        subtitle: "Joe Hisaishi • Soundtrack",
+        emoji: "☂️",
+        bg: "linear-gradient(135deg, #2b583e 0%, #12261b 100%)",
+        labelColor: "#6ab087",
+        videoId: "92a7Hj0ijLs"
+      },
+      moon: {
+        title: "Merry-Go-Round of Life",
+        subtitle: "Howl's Moving Castle • Joe Hisaishi",
+        emoji: "🌙",
+        bg: "linear-gradient(135deg, #243b4a 0%, #0f1b24 100%)",
+        labelColor: "#5784a1",
+        videoId: "HMGetv402iY"
+      },
+      noface2: {
+        title: "The Sixth Station",
+        subtitle: "Spirited Away • Joe Hisaishi",
+        emoji: "🚆",
+        bg: "linear-gradient(135deg, #1b4332 0%, #081c15 100%)",
+        labelColor: "#40916c",
+        videoId: "2pQKq8_N7cE"
+      }
+    };
+
+    const keys = Object.keys(cards);
+    const params = new URLSearchParams(window.location.search);
+    let currentKey = cards[params.get("card")] ? params.get("card") : "totoro1";
+
+    const vinyl = document.getElementById("vinyl");
+    const playOverlay = document.getElementById("playOverlay");
+    const ytplayer = document.getElementById("ytplayer");
+    const switcher = document.getElementById("switcher");
+
+    // Generate Floating Fireflies
+    const fireflyContainer = document.getElementById("fireflies");
+    for (let i = 0; i < 18; i++) {
+      const f = document.createElement("div");
+      f.className = "firefly";
+      f.style.left = Math.random() * 100 + "vw";
+      f.style.animationDuration = (8 + Math.random() * 10) + "s";
+      f.style.animationDelay = (Math.random() * 8) + "s";
+      fireflyContainer.appendChild(f);
+    }
+
+    // Build 6 Emoji Switcher Buttons
+    keys.forEach((key) => {
+      const btn = document.createElement("button");
+      btn.className = "card-btn";
+      btn.textContent = cards[key].emoji;
+      btn.title = cards[key].title;
+      btn.dataset.key = key;
+      btn.onclick = () => loadCard(key, true);
+      switcher.appendChild(btn);
+    });
+
+    function loadCard(key, autoPlay = false) {
+      currentKey = key;
+      const data = cards[key];
+
+      document.body.style.background = data.bg;
+      document.getElementById("title").textContent = data.title;
+      document.getElementById("subtitle").textContent = data.subtitle;
+      document.getElementById("emoji").textContent = data.emoji;
+      document.getElementById("emoji").style.background = data.labelColor;
+
+      // Update active button highlight
+      document.querySelectorAll(".card-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.key === key);
+      });
+
+      // Update URL without reloading page
+      const newUrl = `${window.location.pathname}?card=${key}`;
+      window.history.replaceState({}, "", newUrl);
+
+      // Load YouTube embed
+      const playFlag = autoPlay ? 1 : 0;
+      ytplayer.src = `https://youtube.com{data.videoId}?autoplay=${playFlag}&rel=0`;
+
+      if (autoPlay) {
+        vinyl.classList.add("playing");
