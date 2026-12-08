@@ -6,254 +6,66 @@
   <title>Ghibli NFC Vinyl Player</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: #0d1f16;
-      color: #f4f7f5;
-      padding: 20px;
-      text-align: center;
-      overflow: hidden;
-      position: relative;
-    }
-    .bg-blur {
-      position: fixed;
-      inset: -20px;
-      background-size: cover;
-      background-position: center;
-      filter: blur(28px) brightness(0.45);
-      z-index: 0;
-      transition: background-image 0.5s ease;
-    }
-    .song-menu {
-      position: fixed;
-      top: 16px;
-      left: 16px;
-      z-index: 5;
-      text-align: left;
-    }
-    .menu-toggle {
-      width: 28px;
-      height: 28px;
-      display: grid;
-      place-items: center;
-      color: #f4f7f5;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      cursor: pointer;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55));
-    }
-    .menu-toggle:focus-visible, .song-link:focus-visible {
-      outline: 2px solid #d5c59a;
-      outline-offset: 3px;
-    }
-    .menu-toggle::before {
-      content: "";
-      width: 0;
-      height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-top: 6px solid currentColor;
-      transition: transform 0.2s ease;
-    }
+    body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0d1f16; color: #f4f7f5; padding: 20px; text-align: center; overflow: hidden; position: relative; }
+    .bg-blur { position: fixed; inset: -20px; background-size: cover; background-position: center; filter: blur(28px) brightness(0.45); z-index: 0; transition: background-image 0.5s ease; }
+    .song-menu { position: fixed; top: 16px; left: 16px; z-index: 5; text-align: left; }
+    .menu-toggle { width: 28px; height: 28px; display: grid; place-items: center; color: #f4f7f5; background: transparent; border: none; border-radius: 0; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55)); }
+    .menu-toggle:focus-visible, .song-link:focus-visible, .transport-btn:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
+    .menu-toggle::before { content: ""; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid currentColor; transition: transform 0.2s ease; }
     .menu-toggle[aria-expanded="true"]::before { transform: rotate(180deg); }
-    .song-menu-list {
-      position: absolute;
-      top: 34px;
-      left: 0;
-      width: min(290px, calc(100vw - 32px));
-      padding: 8px;
-      display: grid;
-      gap: 5px;
-      list-style: none;
-      background: rgba(18, 24, 22, 0.94);
-      border: none;
-      border-radius: 16px;
-      box-shadow: 0 16px 36px rgba(0,0,0,0.4);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-10px) scale(0.98);
-      transform-origin: top left;
-      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
-    }
-    .song-menu.open .song-menu-list {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0) scale(1);
-    }
-    .song-link {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-height: 66px;
-      padding: 7px 10px;
-      color: #f4f7f5;
-      text-decoration: none;
-      border-radius: 11px;
-      font-size: 0.9rem;
-      transition: background 0.15s ease;
-    }
+    .song-menu-list { position: absolute; top: 34px; left: 0; width: min(290px, calc(100vw - 32px)); padding: 8px; display: grid; gap: 5px; list-style: none; background: rgba(18, 24, 22, 0.94); border: none; border-radius: 16px; box-shadow: 0 16px 36px rgba(0,0,0,0.4); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); opacity: 0; visibility: hidden; transform: translateY(-10px) scale(0.98); transform-origin: top left; transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s; }
+    .song-menu.open .song-menu-list { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+    .song-link { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 7px 10px; color: #f4f7f5; text-decoration: none; border-radius: 11px; font-size: 0.9rem; transition: background 0.15s ease; }
     .song-link:hover, .song-link[aria-current="page"] { background: rgba(255,255,255,0.12); }
-    .mini-vinyl {
-      width: 52px;
-      height: 52px;
-      flex: 0 0 52px;
-      display: grid;
-      place-items: center;
-      border: 2px solid #292929;
-      border-radius: 50%;
-      background:
-        repeating-radial-gradient(circle, transparent 0 1px, rgba(255,255,255,0.16) 1.5px, transparent 2px 3px),
-        radial-gradient(circle, #151515 0 30%, #080808 31% 100%);
-      box-shadow: 0 3px 8px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.12);
-    }
-    .mini-vinyl-art {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid #bcae83;
-      background-size: cover;
-      background-position: center;
-      box-shadow: 0 0 0 1px #111;
-    }
-    .card {
-      position: relative;
-      z-index: 1;
-      background: rgba(18, 24, 22, 0.55);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 28px;
-      padding: 36px 24px;
-      max-width: 360px;
-      width: 100%;
-      box-shadow: 0 24px 48px rgba(0,0,0,0.55);
-    }
-    .vinyl-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      outline: none;
-      -webkit-tap-highlight-color: transparent;
-      display: block;
-      margin: 0 auto 24px;
-      border-radius: 50%;
-    }
+    .mini-vinyl { width: 52px; height: 52px; flex: 0 0 52px; display: grid; place-items: center; border: 2px solid #292929; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 1px, rgba(255,255,255,0.16) 1.5px, transparent 2px 3px), radial-gradient(circle, #151515 0 30%, #080808 31% 100%); box-shadow: 0 3px 8px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.12); }
+    .mini-vinyl-art { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #bcae83; background-size: cover; background-position: center; box-shadow: 0 0 0 1px #111; }
+    .card { position: relative; z-index: 1; background: rgba(18, 24, 22, 0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 28px; padding: 36px 24px; max-width: 360px; width: 100%; box-shadow: 0 24px 48px rgba(0,0,0,0.55); }
+    .vinyl-btn { background: none; border: none; padding: 0; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; display: block; margin: 0 auto 24px; border-radius: 50%; }
     .vinyl-btn:focus-visible { outline: 2px solid #d5c59a; outline-offset: 7px; }
-    .vinyl {
-      width: 220px;
-      height: 220px;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 34% 27%, rgba(255,255,255,0.13) 0, rgba(255,255,255,0.035) 13%, transparent 35%),
-        radial-gradient(circle, #181818 0 25%, #090909 26% 27%, #202020 28% 29%, #0b0b0b 30% 31%, #1a1a1a 32% 33%, #080808 34% 100%);
-      border: 5px solid #171717;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: spin 7s linear infinite;
-      animation-play-state: paused;
-      box-shadow: 0 16px 34px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(255,255,255,0.18), inset 0 0 14px rgba(0,0,0,0.9);
-      transition: transform 0.2s ease;
-      position: relative;
-      isolation: isolate;
-    }
-    .vinyl::before {
-      content: "";
-      position: absolute;
-      inset: 5px;
-      border-radius: 50%;
-      background: repeating-radial-gradient(circle, transparent 0 2px, rgba(255,255,255,0.12) 2.5px, transparent 3px 5px);
-      opacity: 0.38;
-      z-index: -1;
-    }
-    .vinyl::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: linear-gradient(125deg, rgba(255,255,255,0.2), transparent 25% 63%, rgba(255,255,255,0.055) 72%, transparent 82%);
-      pointer-events: none;
-    }
+    .vinyl { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 34% 27%, rgba(255,255,255,0.13) 0, rgba(255,255,255,0.035) 13%, transparent 35%), radial-gradient(circle, #181818 0 25%, #090909 26% 27%, #202020 28% 29%, #0b0b0b 30% 31%, #1a1a1a 32% 33%, #080808 34% 100%); border: 5px solid #171717; display: flex; align-items: center; justify-content: center; animation: spin 7s linear infinite; animation-play-state: paused; box-shadow: 0 16px 34px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(255,255,255,0.18), inset 0 0 14px rgba(0,0,0,0.9); transition: transform 0.2s ease; position: relative; isolation: isolate; }
+    .vinyl::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 2px, rgba(255,255,255,0.12) 2.5px, transparent 3px 5px); opacity: 0.38; z-index: -1; }
+    .vinyl::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(125deg, rgba(255,255,255,0.2), transparent 25% 63%, rgba(255,255,255,0.055) 72%, transparent 82%); pointer-events: none; }
     .vinyl-btn:active .vinyl { transform: scale(0.96); }
     .vinyl.playing { animation-play-state: running; }
-    .vinyl-art {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background-size: cover;
-      background-position: center;
-      border: 5px solid #bcae83;
-      box-shadow: 0 0 0 3px #191919, inset 0 0 9px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.7);
-      position: relative;
-      z-index: 1;
-    }
-    .vinyl-hole {
-      width: 12px;
-      height: 12px;
-      background: radial-gradient(circle at 35% 30%, #333, #050505 70%);
-      border: 1px solid rgba(255,255,255,0.45);
-      border-radius: 50%;
-      position: absolute;
-      z-index: 2;
-      box-shadow: 0 0 0 2px rgba(0,0,0,0.55);
-    }
+    .vinyl-art { width: 96px; height: 96px; border-radius: 50%; background-size: cover; background-position: center; border: 5px solid #bcae83; box-shadow: 0 0 0 3px #191919, inset 0 0 9px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.7); position: relative; z-index: 1; }
+    .vinyl-hole { width: 12px; height: 12px; background: radial-gradient(circle at 35% 30%, #333, #050505 70%); border: 1px solid rgba(255,255,255,0.45); border-radius: 50%; position: absolute; z-index: 2; box-shadow: 0 0 0 2px rgba(0,0,0,0.55); }
     @keyframes spin { 100% { transform: rotate(360deg); } }
     h1 { font-size: 1.45rem; margin-bottom: 6px; letter-spacing: 0.3px; }
-    p.subtitle { font-size: 0.92rem; opacity: 0.78; margin-bottom: 18px; }
-    .status-text {
-      display: inline-block;
-      color: rgba(244,247,245,0.78);
-      font-size: 0.85rem;
-      letter-spacing: 0.2px;
-    }
-    .hidden-audio {
-      position: fixed;
-      bottom: 0;
-      right: 0;
-      width: 10px;
-      height: 10px;
-      opacity: 0.001;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
-    }
+    p.subtitle { font-size: 0.92rem; opacity: 0.78; margin-bottom: 15px; }
+    .status-text { display: block; color: rgba(244,247,245,0.78); font-size: 0.85rem; letter-spacing: 0.2px; margin-bottom: 12px; }
+    .transport-controls { display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .transport-btn { min-width: 32px; height: 28px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: rgba(244,247,245,0.78); background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; font-size: 0.72rem; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+    .transport-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
+    .transport-btn[aria-pressed="true"] { color: #e8d9ad; background: rgba(213,197,154,0.14); }
+    .transport-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .hidden-audio { position: fixed; bottom: 0; right: 0; width: 10px; height: 10px; opacity: 0.001; pointer-events: none; overflow: hidden; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
   </style>
 </head>
 <body>
   <div class="bg-blur" id="bgBlur"></div>
-
   <nav class="song-menu" id="songMenu" aria-label="Choose a song">
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open song menu" aria-expanded="false" aria-controls="songMenuList"></button>
     <ul class="song-menu-list" id="songMenuList"></ul>
   </nav>
-
-  <div class="card">
+  <main class="card">
     <button class="vinyl-btn" id="vinylBtn" aria-label="Play or Pause" aria-pressed="false">
-      <div class="vinyl" id="vinyl">
-        <div class="vinyl-art" id="vinylArt"></div>
-        <div class="vinyl-hole"></div>
-      </div>
+      <div class="vinyl" id="vinyl"><div class="vinyl-art" id="vinylArt"></div><div class="vinyl-hole"></div></div>
     </button>
     <h1 id="title">Song Title</h1>
     <p class="subtitle" id="subtitle">Artist / Movie</p>
     <div class="status-text" id="statusText" aria-live="polite">▶ Tap Vinyl to Play</div>
-  </div>
-
-  <div class="hidden-audio">
-    <div id="ytplayer"></div>
-  </div>
+    <div class="transport-controls" aria-label="Playback controls">
+      <button class="transport-btn" id="restartBtn" type="button" aria-label="Restart song" title="Restart song">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7a5 5 0 1 1 1.2 4.7"/><path d="M3 3v4h4"/><path d="M8 5v3l2 1.2"/></svg>
+      </button>
+      <button class="transport-btn" id="loopBtn" type="button" aria-label="Turn looping off" aria-pressed="true" title="Loop is on">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h8l-2-2"/><path d="m11 3 2 2-2 2"/><path d="M13 11H5l2 2"/><path d="m5 13-2-2 2-2"/></svg>
+        <span id="loopLabel">On</span>
+      </button>
+    </div>
+  </main>
+  <div class="hidden-audio"><div id="ytplayer"></div></div>
 
   <script>
     const cards = {
@@ -264,7 +76,6 @@
       moon: { title: "Hey Let's Go", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "5.jpg", videoId: "BSgbjdFpm5E" },
       noface2: { title: "One Summer's Day", subtitle: "Spirited Away • Joe Hisaishi", image: "6.jpg", videoId: "TK1Ij_-mank" }
     };
-
     const params = new URLSearchParams(window.location.search);
     const requestedKey = params.get("card") || "totoro1";
     const selectedKey = cards[requestedKey] ? requestedKey : "totoro1";
@@ -280,7 +91,6 @@
       link.href = `?card=${encodeURIComponent(key)}`;
       link.setAttribute("aria-label", `Play ${card.title}`);
       if (key === selectedKey) link.setAttribute("aria-current", "page");
-
       const miniVinyl = document.createElement("span");
       miniVinyl.className = "mini-vinyl";
       miniVinyl.setAttribute("aria-hidden", "true");
@@ -288,7 +98,6 @@
       miniArt.className = "mini-vinyl-art";
       miniArt.style.backgroundImage = `url('${card.image}')`;
       miniVinyl.appendChild(miniArt);
-
       const songTitle = document.createElement("span");
       songTitle.textContent = card.title;
       link.append(miniVinyl, songTitle);
@@ -301,7 +110,6 @@
       menuToggle.setAttribute("aria-expanded", String(isOpen));
       menuToggle.setAttribute("aria-label", isOpen ? "Close song menu" : "Open song menu");
     });
-
     document.addEventListener("click", (event) => {
       if (!songMenu.contains(event.target)) {
         songMenu.classList.remove("open");
@@ -309,7 +117,6 @@
         menuToggle.setAttribute("aria-label", "Open song menu");
       }
     });
-
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
         songMenu.classList.remove("open");
@@ -324,22 +131,37 @@
     document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`;
     document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
 
-    const tag = document.createElement("script");
-    tag.src = ["https://", "www.youtube", ".com/iframe_api"].join("");
-    document.head.appendChild(tag);
-
     let player;
     let isPlaying = false;
+    let loopEnabled = true;
     const vinyl = document.getElementById("vinyl");
     const vinylBtn = document.getElementById("vinylBtn");
     const statusText = document.getElementById("statusText");
+    const loopBtn = document.getElementById("loopBtn");
+    const loopLabel = document.getElementById("loopLabel");
 
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      if (!player || typeof player.seekTo !== "function") return;
+      player.seekTo(0, true);
+      player.playVideo();
+    });
+    loopBtn.addEventListener("click", () => {
+      loopEnabled = !loopEnabled;
+      loopBtn.setAttribute("aria-pressed", String(loopEnabled));
+      loopBtn.setAttribute("aria-label", loopEnabled ? "Turn looping off" : "Turn looping on");
+      loopBtn.title = `Loop is ${loopEnabled ? "on" : "off"}`;
+      loopLabel.textContent = loopEnabled ? "On" : "Off";
+    });
+
+    const tag = document.createElement("script");
+    tag.src = ["https://", "www.youtube", ".com/iframe_api"].join("");
+    document.head.appendChild(tag);
     window.onYouTubeIframeAPIReady = function () {
       player = new YT.Player("ytplayer", {
         height: "10",
         width: "10",
         videoId: data.videoId,
-        playerVars: { playsinline: 1, rel: 0, loop: 1, playlist: data.videoId },
+        playerVars: { playsinline: 1, rel: 0, loop: 0 },
         events: {
           onStateChange: function (event) {
             if (event.data === YT.PlayerState.PLAYING) {
@@ -347,6 +169,9 @@
               vinyl.classList.add("playing");
               vinylBtn.setAttribute("aria-pressed", "true");
               statusText.textContent = "⏸ Playing • Tap Vinyl to Pause";
+            } else if (event.data === YT.PlayerState.ENDED && loopEnabled) {
+              player.seekTo(0, true);
+              player.playVideo();
             } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
               isPlaying = false;
               vinyl.classList.remove("playing");
@@ -357,7 +182,6 @@
         }
       });
     };
-
     vinylBtn.addEventListener("click", function () {
       if (!player || typeof player.playVideo !== "function") return;
       if (isPlaying) player.pauseVideo();
