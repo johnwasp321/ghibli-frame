@@ -8,15 +8,21 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0d1f16; color: #f4f7f5; padding: 20px; text-align: center; overflow: hidden; position: relative; }
     .bg-blur { position: fixed; inset: -20px; background-size: cover; background-position: center; filter: blur(28px) brightness(0.45); z-index: 0; transition: background-image 0.5s ease; }
+
     .susuwatari-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-    .susuwatari { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #080a09; box-shadow: 0 1px 3px rgba(0,0,0,.45); animation: soot-float var(--duration, 8s) ease-in-out var(--delay, 0s) infinite alternate; opacity: .92; }
-    .susuwatari::before, .susuwatari::after { content: ""; position: absolute; top: 3px; width: 2px; height: 2px; border-radius: 50%; background: #f2f0df; }
-    .susuwatari::before { left: 2px; }
-    .susuwatari::after { right: 2px; }
-    .susuwatari .leg-left, .susuwatari .leg-right { position: absolute; bottom: -3px; width: 3px; height: 4px; border-radius: 50%; border-bottom: 1px solid #080a09; }
-    .susuwatari .leg-left { left: 1px; transform: rotate(28deg); }
-    .susuwatari .leg-right { right: 1px; transform: rotate(-28deg); }
-    @keyframes soot-float { 0% { transform: translate3d(-5px, 4px, 0) scale(.92); } 35% { transform: translate3d(7px, -9px, 0) scale(1); } 70% { transform: translate3d(-2px, -16px, 0) scale(.96); } 100% { transform: translate3d(10px, 3px, 0) scale(.92); } }
+    .susuwatari { --size: 18px; position: absolute; width: var(--size); height: var(--size); border-radius: 48% 52% 45% 55%; background: radial-gradient(circle at 38% 30%, #30342f 0 8%, #090a09 32%, #020302 72%); box-shadow: 0 3px 5px rgba(0,0,0,.7), inset -2px -3px 3px rgba(0,0,0,.85), inset 2px 2px 2px rgba(255,255,255,.05); animation: soot-float var(--duration, 7s) ease-in-out var(--delay, 0s) infinite alternate; opacity: .98; }
+    .susuwatari::before, .susuwatari::after { content: ""; position: absolute; top: 24%; width: 24%; height: 27%; border-radius: 50%; background: radial-gradient(circle at 65% 35%, #fff 0 13%, #e8e4cf 28%, #a9a78f 55%, #050505 58% 100%); border: 1px solid rgba(0,0,0,.9); box-shadow: 0 0 1px rgba(255,255,255,.25); }
+    .susuwatari::before { left: 20%; transform: rotate(-4deg); }
+    .susuwatari::after { right: 20%; transform: rotate(4deg); }
+    .susuwatari .mouth { position: absolute; left: 46%; bottom: 18%; width: 18%; height: 8%; border-bottom: 1px solid rgba(220,220,195,.72); border-radius: 50%; transform: translateX(-50%); }
+    .susuwatari .leg-left, .susuwatari .leg-right { position: absolute; bottom: -19%; width: 28%; height: 34%; border-bottom: 2px solid #050505; border-radius: 50%; }
+    .susuwatari .leg-left { left: 13%; transform: rotate(18deg); }
+    .susuwatari .leg-right { right: 13%; transform: rotate(-18deg); }
+    .susuwatari .arm-left, .susuwatari .arm-right { position: absolute; top: 51%; width: 31%; height: 26%; border-top: 1.5px solid #050505; border-radius: 50%; }
+    .susuwatari .arm-left { left: -23%; transform: rotate(-24deg); }
+    .susuwatari .arm-right { right: -23%; transform: rotate(24deg); }
+    @keyframes soot-float { 0% { transform: translate3d(-8px, 5px, 0) rotate(-5deg) scale(.92); } 28% { transform: translate3d(9px, -12px, 0) rotate(4deg) scale(1.04); } 58% { transform: translate3d(-3px, -22px, 0) rotate(-3deg) scale(.96); } 78% { transform: translate3d(14px, -8px, 0) rotate(7deg) scale(1.02); } 100% { transform: translate3d(-5px, 7px, 0) rotate(-4deg) scale(.94); } }
+
     .song-menu { position: fixed; top: 16px; left: 16px; z-index: 5; text-align: left; }
     .menu-toggle { width: 28px; height: 28px; display: grid; place-items: center; color: #f4f7f5; background: transparent; border: none; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55)); }
     .menu-toggle:focus-visible, .song-link:focus-visible, .transport-btn:focus-visible, .vinyl-btn:focus-visible, .progress-slider:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
@@ -28,6 +34,7 @@
     .song-link:hover, .song-link[aria-current="page"] { background: rgba(18, 24, 22, 0.78); }
     .mini-vinyl { width: 64px; height: 64px; flex: 0 0 64px; display: grid; place-items: center; border: 2px solid #292929; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 1px, rgba(255,255,255,0.16) 1.5px, transparent 2px 3px), radial-gradient(circle, #151515 0 30%, #080808 31% 100%); box-shadow: 0 3px 8px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.12); }
     .mini-vinyl-art { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #bcae83; background-size: cover; background-position: center; box-shadow: 0 0 0 1px #111; }
+
     .card { position: relative; z-index: 2; background: rgba(18, 24, 22, 0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.16); border-radius: 28px; padding: 36px 24px; max-width: 360px; width: 100%; box-shadow: 0 24px 48px rgba(0,0,0,0.55); }
     .vinyl-btn { background: none; border: none; padding: 0; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; display: block; margin: 0 auto 24px; border-radius: 50%; }
     .vinyl { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 34% 27%, rgba(255,255,255,0.13) 0, rgba(255,255,255,0.035) 13%, transparent 35%), radial-gradient(circle at 30% 23%, #2a2a2a 0, #151515 38%, #080808 70%, #030303 100%); border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; animation: spin 7s linear infinite; animation-play-state: paused; box-shadow: 0 18px 34px rgba(0,0,0,0.72), inset 0 2px 5px rgba(255,255,255,0.12), inset 0 -8px 14px rgba(0,0,0,0.84); position: relative; overflow: hidden; }
@@ -67,104 +74,39 @@
     <ul class="song-menu-list" id="songMenuList"></ul>
   </nav>
   <main class="card">
-    <button class="vinyl-btn" id="vinylBtn" aria-label="Play or Pause" aria-pressed="false">
-      <div class="vinyl" id="vinyl"><div class="vinyl-art" id="vinylArt"></div><div class="vinyl-hole"></div></div>
-    </button>
-    <h1 id="title">Song Title</h1>
-    <p class="subtitle" id="subtitle">Artist / Movie</p>
-    <div class="transport-controls" aria-label="Playback controls">
-      <button class="transport-btn" id="restartBtn" type="button" aria-label="Restart song" title="Restart song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7a5 5 0 1 1 1.2 4.7"/><path d="M3 3v4h4"/><path d="M8 5v3l2 1.2"/></svg></button>
-      <div class="status-text" id="statusText" aria-live="polite">▶ Tap Vinyl to Play</div>
-      <button class="transport-btn" id="loopBtn" type="button" aria-label="Turn looping off" aria-pressed="true" title="Loop is on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h8l-2-2"/><path d="m11 3 2 2-2 2"/><path d="M13 11H5l2 2"/><path d="m5 13-2-2 2-2"/></svg></button>
-    </div>
-    <div class="progress-wrap">
-      <div class="time-labels"><span id="elapsedTime">0:00</span><span id="remainingTime">-0:00</span></div>
-      <input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" step="1" aria-label="Song position" aria-valuetext="0:00 elapsed, 0:00 remaining" />
-    </div>
+    <button class="vinyl-btn" id="vinylBtn" aria-label="Play or Pause" aria-pressed="false"><div class="vinyl" id="vinyl"><div class="vinyl-art" id="vinylArt"></div><div class="vinyl-hole"></div></div></button>
+    <h1 id="title">Song Title</h1><p class="subtitle" id="subtitle">Artist / Movie</p>
+    <div class="transport-controls" aria-label="Playback controls"><button class="transport-btn" id="restartBtn" type="button" aria-label="Restart song" title="Restart song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7a5 5 0 1 1 1.2 4.7"/><path d="M3 3v4h4"/><path d="M8 5v3l2 1.2"/></svg></button><div class="status-text" id="statusText" aria-live="polite">▶ Tap Vinyl to Play</div><button class="transport-btn" id="loopBtn" type="button" aria-label="Turn looping off" aria-pressed="true" title="Loop is on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h8l-2-2"/><path d="m11 3 2 2-2 2"/><path d="M13 11H5l2 2"/><path d="m5 13-2-2 2-2"/></svg></button></div>
+    <div class="progress-wrap"><div class="time-labels"><span id="elapsedTime">0:00</span><span id="remainingTime">-0:00</span></div><input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" step="1" aria-label="Song position" aria-valuetext="0:00 elapsed, 0:00 remaining" /></div>
   </main>
   <div class="hidden-audio"><div id="ytplayer"></div></div>
-
   <script>
-    const cards = {
-      totoro1: { title: "My Neighbour Totoro", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "1.jpg", videoId: "2x2XA5PBRxQ" },
-      noface1: { title: "Reprise", subtitle: "Spirited Away • Joe Hisaishi", image: "2.jpg", videoId: "h-i12lUL36Y" },
-      forest: { title: "Moonlight Flight", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "3.jpg", videoId: "Llg0JgtdL88" },
-      totoro2: { title: "Always With Me", subtitle: "Spirited Away • Joe Hisaishi", image: "4.jpg", videoId: "Buz-yXHrGkA" },
-      moon: { title: "Hey Let's Go", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "5.jpg", videoId: "BSgbjdFpm5E" },
-      noface2: { title: "One Summer's Day", subtitle: "Spirited Away • Joe Hisaishi", image: "6.jpg", videoId: "TK1Ij_-mank" }
-    };
+    const cards = { totoro1: { title: "My Neighbour Totoro", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "1.jpg", videoId: "2x2XA5PBRxQ" }, noface1: { title: "Reprise", subtitle: "Spirited Away • Joe Hisaishi", image: "2.jpg", videoId: "h-i12lUL36Y" }, forest: { title: "Moonlight Flight", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "3.jpg", videoId: "Llg0JgtdL88" }, totoro2: { title: "Always With Me", subtitle: "Spirited Away • Joe Hisaishi", image: "4.jpg", videoId: "Buz-yXHrGkA" }, moon: { title: "Hey Let's Go", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "5.jpg", videoId: "BSgbjdFpm5E" }, noface2: { title: "One Summer's Day", subtitle: "Spirited Away • Joe Hisaishi", image: "6.jpg", videoId: "TK1Ij_-mank" } };
     const sootCards = new Set(["totoro1", "forest", "moon"]);
-    const params = new URLSearchParams(window.location.search);
-    const requestedKey = params.get("card") || "totoro1";
-    const selectedKey = cards[requestedKey] ? requestedKey : "totoro1";
-    const data = cards[selectedKey];
-    const songMenu = document.getElementById("songMenu");
-    const menuToggle = document.getElementById("menuToggle");
-    const songMenuList = document.getElementById("songMenuList");
-    Object.entries(cards).forEach(([key, card]) => {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
-      link.className = "song-link";
-      link.href = `?card=${encodeURIComponent(key)}`;
-      link.setAttribute("aria-label", `Play ${card.title}`);
-      if (key === selectedKey) link.setAttribute("aria-current", "page");
-      const miniVinyl = document.createElement("span"); miniVinyl.className = "mini-vinyl"; miniVinyl.setAttribute("aria-hidden", "true");
-      const miniArt = document.createElement("span"); miniArt.className = "mini-vinyl-art"; miniArt.style.backgroundImage = `url('${card.image}')`; miniVinyl.appendChild(miniArt);
-      const songTitle = document.createElement("span"); songTitle.textContent = card.title;
-      link.append(miniVinyl, songTitle); item.appendChild(link); songMenuList.appendChild(item);
-    });
+    const params = new URLSearchParams(window.location.search), requestedKey = params.get("card") || "totoro1", selectedKey = cards[requestedKey] ? requestedKey : "totoro1", data = cards[selectedKey];
+    const songMenu = document.getElementById("songMenu"), menuToggle = document.getElementById("menuToggle"), songMenuList = document.getElementById("songMenuList");
+    Object.entries(cards).forEach(([key, card]) => { const item = document.createElement("li"), link = document.createElement("a"); link.className = "song-link"; link.href = `?card=${encodeURIComponent(key)}`; link.setAttribute("aria-label", `Play ${card.title}`); if (key === selectedKey) link.setAttribute("aria-current", "page"); const miniVinyl = document.createElement("span"); miniVinyl.className = "mini-vinyl"; miniVinyl.setAttribute("aria-hidden", "true"); const miniArt = document.createElement("span"); miniArt.className = "mini-vinyl-art"; miniArt.style.backgroundImage = `url('${card.image}')`; miniVinyl.appendChild(miniArt); const songTitle = document.createElement("span"); songTitle.textContent = card.title; link.append(miniVinyl, songTitle); item.appendChild(link); songMenuList.appendChild(item); });
     menuToggle.addEventListener("click", () => { const isOpen = songMenu.classList.toggle("open"); menuToggle.setAttribute("aria-expanded", String(isOpen)); menuToggle.setAttribute("aria-label", isOpen ? "Close song menu" : "Open song menu"); });
-    document.addEventListener("click", (event) => { if (!songMenu.contains(event.target)) { songMenu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open song menu"); } });
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape") { songMenu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open song menu"); menuToggle.focus(); } });
-
-    document.getElementById("title").textContent = data.title;
-    document.getElementById("subtitle").textContent = data.subtitle;
-    document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`;
-    document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
+    document.addEventListener("click", event => { if (!songMenu.contains(event.target)) { songMenu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open song menu"); } });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") { songMenu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open song menu"); menuToggle.focus(); } });
+    document.getElementById("title").textContent = data.title; document.getElementById("subtitle").textContent = data.subtitle; document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`; document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
 
     const sootLayer = document.getElementById("susuwatariLayer");
-    function clearSootSprites() { sootLayer.replaceChildren(); }
-    function addSootSprites() {
-      clearSootSprites();
-      if (!sootCards.has(selectedKey)) return;
-      const positions = [[9,24],[16,68],[84,20],[91,62],[76,82],[27,86],[6,48],[71,42]];
-      positions.forEach(([left, top], index) => {
-        const sprite = document.createElement("span");
-        sprite.className = "susuwatari";
-        sprite.style.left = `${left}%`;
-        sprite.style.top = `${top}%`;
-        sprite.style.setProperty("--duration", `${6.5 + (index % 4) * 1.25}s`);
-        sprite.style.setProperty("--delay", `${-(index * 0.7)}s`);
-        sprite.style.transform = `scale(${0.75 + (index % 3) * 0.1})`;
-        sprite.innerHTML = '<i class="leg-left"></i><i class="leg-right"></i>';
-        sootLayer.appendChild(sprite);
-      });
-    }
+    function addSootSprites() { sootLayer.replaceChildren(); if (!sootCards.has(selectedKey)) return; const positions = [[8,24],[15,70],[84,19],[91,61],[76,82],[27,86],[6,48],[71,43],[34,16],[57,88]]; positions.forEach(([left, top], index) => { const sprite = document.createElement("span"); sprite.className = "susuwatari"; sprite.style.left = `${left}%`; sprite.style.top = `${top}%`; sprite.style.setProperty("--size", `${15 + (index % 4) * 4}px`); sprite.style.setProperty("--duration", `${5.8 + (index % 5) * 0.8}s`); sprite.style.setProperty("--delay", `${-(index * 0.55)}s`); sprite.innerHTML = '<i class="arm-left"></i><i class="arm-right"></i><i class="mouth"></i><i class="leg-left"></i><i class="leg-right"></i>'; sootLayer.appendChild(sprite); }); }
     addSootSprites();
 
-    let player;
-    let isPlaying = false;
-    let loopEnabled = true;
-    let isSeeking = false;
-    let duration = 0;
-    const vinyl = document.getElementById("vinyl");
-    const vinylBtn = document.getElementById("vinylBtn");
-    const statusText = document.getElementById("statusText");
-    const loopBtn = document.getElementById("loopBtn");
-    const progressSlider = document.getElementById("progressSlider");
-    const elapsedTime = document.getElementById("elapsedTime");
-    const remainingTime = document.getElementById("remainingTime");
-    function formatTime(seconds) { if (!Number.isFinite(seconds) || seconds < 0) seconds = 0; const wholeSeconds = Math.floor(seconds); return `${Math.floor(wholeSeconds / 60)}:${String(wholeSeconds % 60).padStart(2, "0")}`; }
-    function updateProgress() { if (!player || typeof player.getCurrentTime !== "function") return; duration = player.getDuration() || duration; const current = player.getCurrentTime() || 0; const remaining = Math.max(0, duration - current); if (!isSeeking && duration > 0) { progressSlider.max = String(Math.floor(duration)); progressSlider.value = String(Math.min(Math.floor(current), Math.floor(duration))); progressSlider.style.setProperty("--progress", `${(current / duration) * 100}%`); } elapsedTime.textContent = formatTime(current); remainingTime.textContent = `-${formatTime(remaining)}`; progressSlider.setAttribute("aria-valuetext", `${formatTime(current)} elapsed, ${formatTime(remaining)} remaining`); }
-    progressSlider.addEventListener("input", () => { isSeeking = true; const target = Number(progressSlider.value); progressSlider.style.setProperty("--progress", `${duration > 0 ? (target / duration) * 100 : 0}%`); elapsedTime.textContent = formatTime(target); remainingTime.textContent = `-${formatTime(Math.max(0, duration - target))}`; });
+    let player, isPlaying = false, loopEnabled = true, isSeeking = false, duration = 0;
+    const vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), statusText = document.getElementById("statusText"), loopBtn = document.getElementById("loopBtn"), progressSlider = document.getElementById("progressSlider"), elapsedTime = document.getElementById("elapsedTime"), remainingTime = document.getElementById("remainingTime");
+    function formatTime(seconds) { if (!Number.isFinite(seconds) || seconds < 0) seconds = 0; const whole = Math.floor(seconds); return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`; }
+    function updateProgress() { if (!player || typeof player.getCurrentTime !== "function") return; duration = player.getDuration() || duration; const current = player.getCurrentTime() || 0, remaining = Math.max(0, duration - current); if (!isSeeking && duration > 0) { progressSlider.max = String(Math.floor(duration)); progressSlider.value = String(Math.min(Math.floor(current), Math.floor(duration))); progressSlider.style.setProperty("--progress", `${current / duration * 100}%`); } elapsedTime.textContent = formatTime(current); remainingTime.textContent = `-${formatTime(remaining)}`; progressSlider.setAttribute("aria-valuetext", `${formatTime(current)} elapsed, ${formatTime(remaining)} remaining`); }
+    progressSlider.addEventListener("input", () => { isSeeking = true; const target = Number(progressSlider.value); progressSlider.style.setProperty("--progress", `${duration > 0 ? target / duration * 100 : 0}%`); elapsedTime.textContent = formatTime(target); remainingTime.textContent = `-${formatTime(Math.max(0, duration - target))}`; });
     progressSlider.addEventListener("change", () => { if (player && typeof player.seekTo === "function") player.seekTo(Number(progressSlider.value), true); isSeeking = false; updateProgress(); });
     document.getElementById("restartBtn").addEventListener("click", () => { if (!player || typeof player.seekTo !== "function") return; player.seekTo(0, true); player.playVideo(); updateProgress(); });
     loopBtn.addEventListener("click", () => { loopEnabled = !loopEnabled; loopBtn.setAttribute("aria-pressed", String(loopEnabled)); loopBtn.setAttribute("aria-label", loopEnabled ? "Turn looping off" : "Turn looping on"); loopBtn.title = `Loop is ${loopEnabled ? "on" : "off"}`; });
     setInterval(updateProgress, 500);
-
     const tag = document.createElement("script"); tag.src = ["https://", "www.youtube", ".com/iframe_api"].join(""); document.head.appendChild(tag);
-    window.onYouTubeIframeAPIReady = function () { player = new YT.Player("ytplayer", { height: "10", width: "10", videoId: data.videoId, playerVars: { playsinline: 1, rel: 0, loop: 0 }, events: { onReady: function () { duration = player.getDuration() || 0; updateProgress(); }, onStateChange: function (event) { if (event.data === YT.PlayerState.PLAYING) { isPlaying = true; duration = player.getDuration() || duration; vinyl.classList.add("playing"); vinylBtn.setAttribute("aria-pressed", "true"); statusText.textContent = "⏸ Playing • Tap Vinyl to Pause"; } else if (event.data === YT.PlayerState.ENDED && loopEnabled) { player.seekTo(0, true); player.playVideo(); } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) { isPlaying = false; vinyl.classList.remove("playing"); vinylBtn.setAttribute("aria-pressed", "false"); statusText.textContent = "▶ Tap Vinyl to Play"; } } } }); };
-    vinylBtn.addEventListener("click", function () { if (!player || typeof player.playVideo !== "function") return; if (isPlaying) player.pauseVideo(); else player.playVideo(); });
+    window.onYouTubeIframeAPIReady = function () { player = new YT.Player("ytplayer", { height: "10", width: "10", videoId: data.videoId, playerVars: { playsinline: 1, rel: 0, loop: 0 }, events: { onReady: () => { duration = player.getDuration() || 0; updateProgress(); }, onStateChange: event => { if (event.data === YT.PlayerState.PLAYING) { isPlaying = true; duration = player.getDuration() || duration; vinyl.classList.add("playing"); vinylBtn.setAttribute("aria-pressed", "true"); statusText.textContent = "⏸ Playing • Tap Vinyl to Pause"; } else if (event.data === YT.PlayerState.ENDED && loopEnabled) { player.seekTo(0, true); player.playVideo(); } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) { isPlaying = false; vinyl.classList.remove("playing"); vinylBtn.setAttribute("aria-pressed", "false"); statusText.textContent = "▶ Tap Vinyl to Play"; } } } }); };
+    vinylBtn.addEventListener("click", () => { if (!player || typeof player.playVideo !== "function") return; if (isPlaying) player.pauseVideo(); else player.playVideo(); });
   </script>
 </body>
 </html>
