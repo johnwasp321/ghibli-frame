@@ -7,69 +7,73 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0d1f16; color: #f4f7f5; padding: 20px; text-align: center; overflow: hidden; position: relative; }
-    .bg-blur { position: fixed; inset: -20px; background-size: cover; background-position: center; filter: blur(28px) brightness(0.45); z-index: 0; transition: background-image 0.5s ease; }
+    .bg-blur { position: fixed; inset: -20px; background-size: cover; background-position: center; filter: blur(28px) brightness(0.45); z-index: 0; opacity: 1; transition: opacity .42s ease; }
     .light-dots { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
     .light-dot { position: absolute; left: var(--x); top: var(--y); width: var(--dot-size); height: var(--dot-size); border-radius: 50%; background: #fff8d8; opacity: 0; box-shadow: 0 0 5px 2px rgba(255,249,220,.9), 0 0 13px 4px rgba(255,229,157,.58), 0 0 24px 6px rgba(255,210,120,.24); animation: drift-fade var(--duration) ease-in-out forwards; will-change: transform, opacity; }
-    @keyframes drift-fade { 0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(.5); } 16% { opacity: var(--peak-opacity); } 58% { opacity: var(--peak-opacity); } 100% { opacity: 0; transform: translate3d(var(--drift-x), -68px, 0) scale(1.2); } }
+    @keyframes drift-fade { 0% { opacity: 0; transform: translate3d(0,12px,0) scale(.5); } 16% { opacity: var(--peak-opacity); } 58% { opacity: var(--peak-opacity); } 100% { opacity: 0; transform: translate3d(var(--drift-x),-68px,0) scale(1.2); } }
+    .track-changing { transition: opacity .42s ease, transform .42s ease; }
+    body.track-transition .track-changing { opacity: 0; transform: translateY(5px); }
+    body.track-transition #bgBlur { opacity: 0; }
     .song-menu { position: fixed; top: 16px; left: 16px; z-index: 5; text-align: left; }
-    .menu-toggle { width: 28px; height: 28px; display: grid; place-items: center; color: #f4f7f5; background: transparent; border: none; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55)); }
+    .menu-toggle { width: 28px; height: 28px; display: grid; place-items: center; color: #f4f7f5; background: transparent; border: none; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,.55)); }
     .menu-toggle:focus-visible, .song-link:focus-visible, .transport-btn:focus-visible, .vinyl-btn:focus-visible, .progress-slider:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
-    .menu-toggle::before { content: ""; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid currentColor; transition: transform 0.2s ease; }
+    .menu-toggle::before { content: ""; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid currentColor; transition: transform .2s ease; }
     .menu-toggle[aria-expanded="true"]::before { transform: rotate(180deg); }
-    .song-menu-list { position: absolute; top: 34px; left: 0; width: min(290px, calc(100vw - 32px)); padding: 8px; display: grid; gap: 5px; list-style: none; background: transparent; border: none; box-shadow: none; opacity: 0; visibility: hidden; transform: translateY(-10px) scale(0.98); transform-origin: top left; transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s; }
+    .song-menu-list { position: absolute; top: 34px; left: 0; width: min(290px, calc(100vw - 32px)); padding: 8px; display: grid; gap: 5px; list-style: none; background: transparent; border: none; box-shadow: none; opacity: 0; visibility: hidden; transform: translateY(-10px) scale(.98); transform-origin: top left; transition: opacity .18s ease, transform .18s ease, visibility .18s; }
     .song-menu.open .song-menu-list { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
-    .song-link { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 7px 10px; color: #f4f7f5; text-decoration: none; border-radius: 11px; font-size: 0.9rem; transition: background 0.15s ease; }
-    .song-link:hover, .song-link[aria-current="page"] { background: rgba(18, 24, 22, 0.78); }
-    .mini-vinyl { width: 64px; height: 64px; flex: 0 0 64px; display: grid; place-items: center; border: 2px solid #292929; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 1px, rgba(255,255,255,0.16) 1.5px, transparent 2px 3px), radial-gradient(circle, #151515 0 30%, #080808 31% 100%); box-shadow: 0 3px 8px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.12); }
+    .song-link { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 7px 10px; color: #f4f7f5; text-decoration: none; border-radius: 11px; font-size: .9rem; transition: background .15s ease; }
+    .song-link:hover, .song-link[aria-current="page"] { background: rgba(18,24,22,.78); }
+    .mini-vinyl { width: 64px; height: 64px; flex: 0 0 64px; display: grid; place-items: center; border: 2px solid #292929; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 1px, rgba(255,255,255,.16) 1.5px, transparent 2px 3px), radial-gradient(circle, #151515 0 30%, #080808 31% 100%); box-shadow: 0 3px 8px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.12); }
     .mini-vinyl-art { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #bcae83; background-size: cover; background-position: center; box-shadow: 0 0 0 1px #111; }
-    .card { position: relative; z-index: 2; background: rgba(18, 24, 22, 0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.16); border-radius: 28px; padding: 36px 24px; max-width: 360px; width: 100%; box-shadow: 0 24px 48px rgba(0,0,0,0.55); }
+    .card { position: relative; z-index: 2; background: rgba(18,24,22,.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.16); border-radius: 28px; padding: 36px 24px; max-width: 360px; width: 100%; box-shadow: 0 24px 48px rgba(0,0,0,.55); }
     .vinyl-btn { background: none; border: none; padding: 0; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; display: block; margin: 0 auto 24px; border-radius: 50%; }
-    .vinyl { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 34% 27%, rgba(255,255,255,0.13) 0, rgba(255,255,255,0.035) 13%, transparent 35%), radial-gradient(circle at 30% 23%, #2a2a2a 0, #151515 38%, #080808 70%, #030303 100%); border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; animation: spin 7s linear infinite; animation-play-state: paused; box-shadow: 0 18px 34px rgba(0,0,0,0.72), inset 0 2px 5px rgba(255,255,255,0.12), inset 0 -8px 14px rgba(0,0,0,0.84); position: relative; overflow: hidden; }
-    .vinyl::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 2px, rgba(255,255,255,0.12) 2.5px, transparent 3px 5px); opacity: 0.38; z-index: -1; }
-    .vinyl::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(125deg, rgba(255,255,255,0.2), transparent 25% 63%, rgba(255,255,255,0.055) 72%, transparent 82%); pointer-events: none; }
-    .vinyl-btn:active .vinyl { transform: scale(0.96); }
+    .vinyl { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 34% 27%, rgba(255,255,255,.13) 0, rgba(255,255,255,.035) 13%, transparent 35%), radial-gradient(circle at 30% 23%, #2a2a2a 0, #151515 38%, #080808 70%, #030303 100%); border: 1px solid rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; animation: spin 7s linear infinite; animation-play-state: paused; box-shadow: 0 18px 34px rgba(0,0,0,.72), inset 0 2px 5px rgba(255,255,255,.12), inset 0 -8px 14px rgba(0,0,0,.84); position: relative; overflow: hidden; }
+    .vinyl::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 2px, rgba(255,255,255,.12) 2.5px, transparent 3px 5px); opacity: .38; z-index: -1; }
+    .vinyl::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(125deg, rgba(255,255,255,.2), transparent 25% 63%, rgba(255,255,255,.055) 72%, transparent 82%); pointer-events: none; }
+    .vinyl-btn:active .vinyl { transform: scale(.96); }
     .vinyl.playing { animation-play-state: running; }
-    .vinyl-art { width: 96px; height: 96px; border-radius: 50%; background-size: cover; background-position: center; border: 5px solid #bcae83; box-shadow: 0 0 0 3px #191919, inset 0 0 9px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.7); position: relative; z-index: 1; }
-    .vinyl-hole { width: 12px; height: 12px; background: radial-gradient(circle at 35% 30%, #333, #050505 70%); border: 1px solid rgba(255,255,255,0.45); border-radius: 50%; position: absolute; z-index: 2; box-shadow: 0 0 0 2px rgba(0,0,0,0.55); }
+    .vinyl-art { width: 96px; height: 96px; border-radius: 50%; background-size: cover; background-position: center; border: 5px solid #bcae83; box-shadow: 0 0 0 3px #191919, inset 0 0 9px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.7); position: relative; z-index: 1; }
+    .vinyl-hole { width: 12px; height: 12px; background: radial-gradient(circle at 35% 30%, #333, #050505 70%); border: 1px solid rgba(255,255,255,.45); border-radius: 50%; position: absolute; z-index: 2; box-shadow: 0 0 0 2px rgba(0,0,0,.55); }
     @keyframes spin { 100% { transform: rotate(360deg); } }
-    h1 { font-size: 1.45rem; margin-bottom: 6px; letter-spacing: 0.3px; }
-    p.subtitle { font-size: 0.92rem; opacity: 0.78; margin-bottom: 15px; }
+    h1 { font-size: 1.45rem; margin-bottom: 6px; letter-spacing: .3px; }
+    p.subtitle { font-size: .92rem; opacity: .78; margin-bottom: 15px; }
     .transport-controls { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 12px; }
-    .transport-btn { width: 48px; height: 48px; padding: 8px; display: inline-flex; align-items: center; justify-content: center; color: rgba(244,247,245,0.88); background: transparent; border: none; border-radius: 50%; cursor: pointer; transition: color 0.15s ease, transform 0.15s ease; flex: 0 0 48px; }
+    .transport-btn { width: 48px; height: 48px; padding: 8px; display: inline-flex; align-items: center; justify-content: center; color: rgba(244,247,245,.88); background: transparent; border: none; border-radius: 50%; cursor: pointer; transition: color .15s ease, transform .15s ease; flex: 0 0 48px; }
     .transport-btn:hover { color: #fff; transform: scale(1.1); }
     .transport-btn[aria-pressed="true"] { color: #e8d9ad; }
     .transport-btn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .status-text { flex: 1; color: rgba(244,247,245,0.78); font-size: 0.82rem; letter-spacing: 0.1px; white-space: nowrap; }
+    .status-text { flex: 1; color: rgba(244,247,245,.78); font-size: .82rem; letter-spacing: .1px; white-space: nowrap; }
     .progress-wrap { width: 100%; margin: 0 auto; }
-    .time-labels { display: flex; justify-content: space-between; color: rgba(244,247,245,0.72); font-size: 0.75rem; font-variant-numeric: tabular-nums; margin-bottom: 3px; }
+    .time-labels { display: flex; justify-content: space-between; color: rgba(244,247,245,.72); font-size: .75rem; font-variant-numeric: tabular-nums; margin-bottom: 3px; }
     .progress-slider { display: block; width: 100%; height: 12px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; touch-action: pan-y; }
-    .progress-slider::-webkit-slider-runnable-track { height: 2px; border-radius: 999px; background: linear-gradient(to right, #d5c59a 0 var(--progress, 0%), rgba(255,255,255,0.25) var(--progress, 0%) 100%); }
-    .progress-slider::-moz-range-track { height: 2px; border-radius: 999px; background: rgba(255,255,255,0.25); }
+    .progress-slider::-webkit-slider-runnable-track { height: 2px; border-radius: 999px; background: linear-gradient(to right, #d5c59a 0 var(--progress, 0%), rgba(255,255,255,.25) var(--progress, 0%) 100%); }
+    .progress-slider::-moz-range-track { height: 2px; border-radius: 999px; background: rgba(255,255,255,.25); }
     .progress-slider::-moz-range-progress { height: 2px; border-radius: 999px; background: #d5c59a; }
-    .progress-slider::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -4px; appearance: none; -webkit-appearance: none; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; box-shadow: 0 1px 5px rgba(0,0,0,0.5); }
-    .progress-slider::-moz-range-thumb { width: 8px; height: 8px; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; box-shadow: 0 1px 5px rgba(0,0,0,0.5); }
-    .hidden-audio { position: fixed; bottom: 0; right: 0; width: 10px; height: 10px; opacity: 0.001; pointer-events: none; overflow: hidden; }
-    @media (max-width: 420px) { .song-menu { top: 12px; left: 12px; } .song-menu-list { width: min(280px, calc(100vw - 24px)); } .mini-vinyl { width: 58px; height: 58px; flex-basis: 58px; } .mini-vinyl-art { width: 28px; height: 28px; } .song-link { min-height: 70px; } .card { padding: 28px 18px; } .vinyl { width: min(220px, 65vw); height: min(220px, 65vw); } .transport-btn { width: 42px; height: 42px; flex-basis: 42px; } .transport-btn svg { width: 21px; height: 21px; } .status-text { font-size: 0.74rem; } }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } .light-dot { display: none; } }
+    .progress-slider::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -4px; appearance: none; -webkit-appearance: none; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; box-shadow: 0 1px 5px rgba(0,0,0,.5); }
+    .progress-slider::-moz-range-thumb { width: 8px; height: 8px; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; box-shadow: 0 1px 5px rgba(0,0,0,.5); }
+    .hidden-audio { position: fixed; bottom: 0; right: 0; width: 10px; height: 10px; opacity: .001; pointer-events: none; overflow: hidden; }
+    @media (max-width: 420px) { .song-menu { top: 12px; left: 12px; } .song-menu-list { width: min(280px, calc(100vw - 24px)); } .mini-vinyl { width: 58px; height: 58px; flex-basis: 58px; } .mini-vinyl-art { width: 28px; height: 28px; } .song-link { min-height: 70px; } .card { padding: 28px 18px; } .vinyl { width: min(220px, 65vw); height: min(220px, 65vw); } .transport-btn { width: 42px; height: 42px; flex-basis: 42px; } .transport-btn svg { width: 21px; height: 21px; } .status-text { font-size: .74rem; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } .light-dot { display: none; } }
   </style>
+  <script>if (sessionStorage.getItem("ghibli-track-transition") === "1" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("track-transition-pending");</script>
 </head>
 <body>
-  <div class="bg-blur" id="bgBlur"></div>
+  <div class="bg-blur track-changing" id="bgBlur"></div>
   <div class="light-dots" id="lightDots" aria-hidden="true"></div>
   <nav class="song-menu" id="songMenu" aria-label="Choose a song">
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open song menu" aria-expanded="false" aria-controls="songMenuList"></button>
     <ul class="song-menu-list" id="songMenuList"></ul>
   </nav>
   <main class="card">
-    <button class="vinyl-btn" id="vinylBtn" aria-label="Play or Pause" aria-pressed="false"><div class="vinyl" id="vinyl"><div class="vinyl-art" id="vinylArt"></div><div class="vinyl-hole"></div></div></button>
-    <h1 id="title">Song Title</h1><p class="subtitle" id="subtitle">Artist / Movie</p>
+    <button class="vinyl-btn" id="vinylBtn" aria-label="Play or Pause" aria-pressed="false"><div class="vinyl" id="vinyl"><div class="vinyl-art track-changing" id="vinylArt"></div><div class="vinyl-hole"></div></div></button>
+    <h1 class="track-changing" id="title">Song Title</h1><p class="subtitle track-changing" id="subtitle">Artist / Movie</p>
     <div class="transport-controls" aria-label="Playback controls"><button class="transport-btn" id="restartBtn" type="button" aria-label="Restart song" title="Restart song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7a5 5 0 1 1 1.2 4.7"/><path d="M3 3v4h4"/><path d="M8 5v3l2 1.2"/></svg></button><div class="status-text" id="statusText" aria-live="polite">▶ Tap Vinyl to Play</div><button class="transport-btn" id="loopBtn" type="button" aria-label="Turn looping off" aria-pressed="true" title="Loop is on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h8l-2-2"/><path d="m11 3 2 2-2 2"/><path d="M13 11H5l2 2"/><path d="m5 13-2-2 2-2"/></svg></button></div>
     <div class="progress-wrap"><div class="time-labels"><span id="elapsedTime">0:00</span><span id="remainingTime">-0:00</span></div><input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" step="1" aria-label="Song position" aria-valuetext="0:00 elapsed, 0:00 remaining" /></div>
   </main>
   <div class="hidden-audio"><div id="ytplayer"></div></div>
   <script>
     const cards = { totoro1: { title: "My Neighbour Totoro", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "1.jpg", videoId: "2x2XA5PBRxQ" }, noface1: { title: "Reprise", subtitle: "Spirited Away • Joe Hisaishi", image: "2.jpg", videoId: "h-i12lUL36Y" }, forest: { title: "Moonlight Flight", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "3.jpg", videoId: "Llg0JgtdL88" }, totoro2: { title: "Always With Me", subtitle: "Spirited Away • Joe Hisaishi", image: "4.jpg", videoId: "Buz-yXHrGkA" }, moon: { title: "Hey Let's Go", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "5.jpg", videoId: "BSgbjdFpm5E" }, noface2: { title: "One Summer's Day", subtitle: "Spirited Away • Joe Hisaishi", image: "6.jpg", videoId: "TK1Ij_-mank" } };
-    const params = new URLSearchParams(window.location.search), requestedKey = params.get("card") || "totoro1", selectedKey = cards[requestedKey] ? requestedKey : "totoro1", data = cards[selectedKey];
+    const params = new URLSearchParams(location.search), requestedKey = params.get("card") || "totoro1", selectedKey = cards[requestedKey] ? requestedKey : "totoro1", data = cards[selectedKey];
     const songMenu = document.getElementById("songMenu"), menuToggle = document.getElementById("menuToggle"), songMenuList = document.getElementById("songMenuList");
     Object.entries(cards).forEach(([key, card]) => { const item = document.createElement("li"), link = document.createElement("a"); link.className = "song-link"; link.href = `?card=${encodeURIComponent(key)}`; link.setAttribute("aria-label", `Play ${card.title}`); if (key === selectedKey) link.setAttribute("aria-current", "page"); const miniVinyl = document.createElement("span"); miniVinyl.className = "mini-vinyl"; miniVinyl.setAttribute("aria-hidden", "true"); const miniArt = document.createElement("span"); miniArt.className = "mini-vinyl-art"; miniArt.style.backgroundImage = `url('${card.image}')`; miniVinyl.appendChild(miniArt); const songTitle = document.createElement("span"); songTitle.textContent = card.title; link.append(miniVinyl, songTitle); item.appendChild(link); songMenuList.appendChild(item); });
     menuToggle.addEventListener("click", () => { const isOpen = songMenu.classList.toggle("open"); menuToggle.setAttribute("aria-expanded", String(isOpen)); menuToggle.setAttribute("aria-label", isOpen ? "Close song menu" : "Open song menu"); });
@@ -77,20 +81,30 @@
     document.addEventListener("keydown", event => { if (event.key === "Escape") { songMenu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open song menu"); menuToggle.focus(); } });
     document.getElementById("title").textContent = data.title; document.getElementById("subtitle").textContent = data.subtitle; document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`; document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
 
-    const lightDots = document.getElementById("lightDots");
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (document.documentElement.classList.contains("track-transition-pending")) {
+      sessionStorage.removeItem("ghibli-track-transition");
+      requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("track-transition-pending")));
+    }
+    songMenuList.addEventListener("click", event => {
+      const link = event.target.closest("a.song-link");
+      if (!link || reduceMotion.matches || link.getAttribute("aria-current") === "page") return;
+      const target = new URL(link.href, location.href);
+      if (target.origin !== location.origin) return;
+      event.preventDefault();
+      sessionStorage.setItem("ghibli-track-transition", "1");
+      document.body.classList.add("track-transition");
+      window.setTimeout(() => { location.href = target.href; }, 420);
+    });
+
+    const lightDots = document.getElementById("lightDots");
     function spawnLightDot() {
       if (reduceMotion.matches) return;
-      const dot = document.createElement("span");
-      dot.className = "light-dot";
-      dot.style.setProperty("--x", `${3 + Math.random() * 94}%`);
-      dot.style.setProperty("--y", `${15 + Math.random() * 80}%`);
-      dot.style.setProperty("--dot-size", `${2 + Math.random() * 3}px`);
-      dot.style.setProperty("--duration", `${3.2 + Math.random() * 3.2}s`);
-      dot.style.setProperty("--drift-x", `${-28 + Math.random() * 56}px`);
-      dot.style.setProperty("--peak-opacity", `${.72 + Math.random() * .28}`);
-      dot.addEventListener("animationend", () => { dot.remove(); window.setTimeout(spawnLightDot, 80 + Math.random() * 380); }, { once: true });
-      lightDots.appendChild(dot);
+      const dot = document.createElement("span"); dot.className = "light-dot";
+      dot.style.setProperty("--x", `${3 + Math.random() * 94}%`); dot.style.setProperty("--y", `${15 + Math.random() * 80}%`);
+      dot.style.setProperty("--dot-size", `${2 + Math.random() * 3}px`); dot.style.setProperty("--duration", `${3.2 + Math.random() * 3.2}s`);
+      dot.style.setProperty("--drift-x", `${-28 + Math.random() * 56}px`); dot.style.setProperty("--peak-opacity", `${.72 + Math.random() * .28}`);
+      dot.addEventListener("animationend", () => { dot.remove(); window.setTimeout(spawnLightDot, 80 + Math.random() * 380); }, { once: true }); lightDots.appendChild(dot);
     }
     for (let i = 0; i < 10; i++) window.setTimeout(spawnLightDot, i * 320);
     reduceMotion.addEventListener?.("change", event => { if (!event.matches) spawnLightDot(); else lightDots.replaceChildren(); });
