@@ -36,17 +36,18 @@
       text-align: left;
     }
     .menu-toggle {
-      width: 42px;
-      height: 42px;
+      width: 28px;
+      height: 28px;
       display: grid;
       place-items: center;
       color: #f4f7f5;
-      background: rgba(18, 24, 22, 0.72);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 12px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
       cursor: pointer;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55));
     }
     .menu-toggle:focus-visible, .song-link:focus-visible {
       outline: 2px solid #d5c59a;
@@ -56,23 +57,23 @@
       content: "";
       width: 0;
       height: 0;
-      border-left: 7px solid transparent;
-      border-right: 7px solid transparent;
-      border-top: 8px solid currentColor;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid currentColor;
       transition: transform 0.2s ease;
     }
     .menu-toggle[aria-expanded="true"]::before { transform: rotate(180deg); }
     .song-menu-list {
       position: absolute;
-      top: 50px;
+      top: 34px;
       left: 0;
-      width: min(270px, calc(100vw - 32px));
+      width: min(290px, calc(100vw - 32px));
       padding: 8px;
       display: grid;
       gap: 5px;
       list-style: none;
       background: rgba(18, 24, 22, 0.94);
-      border: 1px solid rgba(255,255,255,0.17);
+      border: none;
       border-radius: 16px;
       box-shadow: 0 16px 36px rgba(0,0,0,0.4);
       backdrop-filter: blur(18px);
@@ -91,9 +92,9 @@
     .song-link {
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-height: 52px;
-      padding: 6px 10px;
+      gap: 14px;
+      min-height: 66px;
+      padding: 7px 10px;
       color: #f4f7f5;
       text-decoration: none;
       border-radius: 11px;
@@ -102,9 +103,9 @@
     }
     .song-link:hover, .song-link[aria-current="page"] { background: rgba(255,255,255,0.12); }
     .mini-vinyl {
-      width: 40px;
-      height: 40px;
-      flex: 0 0 40px;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
       display: grid;
       place-items: center;
       border: 2px solid #292929;
@@ -115,8 +116,8 @@
       box-shadow: 0 3px 8px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.12);
     }
     .mini-vinyl-art {
-      width: 18px;
-      height: 18px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       border: 2px solid #bcae83;
       background-size: cover;
@@ -256,42 +257,12 @@
 
   <script>
     const cards = {
-      totoro1: {
-        title: "My Neighbour Totoro",
-        subtitle: "My Neighbor Totoro • Joe Hisaishi",
-        image: "1.jpg",
-        videoId: "2x2XA5PBRxQ"
-      },
-      noface1: {
-        title: "Reprise",
-        subtitle: "Spirited Away • Joe Hisaishi",
-        image: "2.jpg",
-        videoId: "h-i12lUL36Y"
-      },
-      forest: {
-        title: "Moonlight Flight",
-        subtitle: "My Neighbor Totoro • Joe Hisaishi",
-        image: "3.jpg",
-        videoId: "Llg0JgtdL88"
-      },
-      totoro2: {
-        title: "Always With Me",
-        subtitle: "Spirited Away • Joe Hisaishi",
-        image: "4.jpg",
-        videoId: "Buz-yXHrGkA"
-      },
-      moon: {
-        title: "Hey Let's Go",
-        subtitle: "My Neighbor Totoro • Joe Hisaishi",
-        image: "5.jpg",
-        videoId: "BSgbjdFpm5E"
-      },
-      noface2: {
-        title: "One Summer's Day",
-        subtitle: "Spirited Away • Joe Hisaishi",
-        image: "6.jpg",
-        videoId: "TK1Ij_-mank"
-      }
+      totoro1: { title: "My Neighbour Totoro", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "1.jpg", videoId: "2x2XA5PBRxQ" },
+      noface1: { title: "Reprise", subtitle: "Spirited Away • Joe Hisaishi", image: "2.jpg", videoId: "h-i12lUL36Y" },
+      forest: { title: "Moonlight Flight", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "3.jpg", videoId: "Llg0JgtdL88" },
+      totoro2: { title: "Always With Me", subtitle: "Spirited Away • Joe Hisaishi", image: "4.jpg", videoId: "Buz-yXHrGkA" },
+      moon: { title: "Hey Let's Go", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "5.jpg", videoId: "BSgbjdFpm5E" },
+      noface2: { title: "One Summer's Day", subtitle: "Spirited Away • Joe Hisaishi", image: "6.jpg", videoId: "TK1Ij_-mank" }
     };
 
     const params = new URLSearchParams(window.location.search);
@@ -368,12 +339,7 @@
         height: "10",
         width: "10",
         videoId: data.videoId,
-        playerVars: {
-          playsinline: 1,
-          rel: 0,
-          loop: 1,
-          playlist: data.videoId
-        },
+        playerVars: { playsinline: 1, rel: 0, loop: 1, playlist: data.videoId },
         events: {
           onStateChange: function (event) {
             if (event.data === YT.PlayerState.PLAYING) {
@@ -394,11 +360,8 @@
 
     vinylBtn.addEventListener("click", function () {
       if (!player || typeof player.playVideo !== "function") return;
-      if (isPlaying) {
-        player.pauseVideo();
-      } else {
-        player.playVideo();
-      }
+      if (isPlaying) player.pauseVideo();
+      else player.playVideo();
     });
   </script>
 </body>
