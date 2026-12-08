@@ -93,7 +93,20 @@
     }
     @keyframes spin { 100% { transform: rotate(360deg); } }
     h1 { font-size: 1.45rem; margin-bottom: 6px; letter-spacing: 0.3px; }
-    p.subtitle { font-size: 0.92rem; opacity: 0.78; margin-bottom: 22px; }
+    p.subtitle { font-size: 0.92rem; opacity: 0.78; margin-bottom: 18px; }
+    .card-picker {
+      display: block;
+      width: 100%;
+      margin: 0 0 18px;
+      padding: 11px 14px;
+      color: #f4f7f5;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .card-picker option { color: #17211b; }
     .status-pill {
       display: inline-block;
       background: rgba(255, 255, 255, 0.14);
@@ -127,6 +140,8 @@
     </button>
     <h1 id="title">Song Title</h1>
     <p class="subtitle" id="subtitle">Artist / Movie</p>
+    <label class="visually-hidden" for="cardPicker">Choose a card</label>
+    <select class="card-picker" id="cardPicker" aria-label="Choose a card"></select>
     <div class="status-pill" id="statusText">▶ Tap Vinyl to Play</div>
   </div>
 
@@ -175,22 +190,60 @@
     };
 
     const params = new URLSearchParams(window.location.search);
-    const key = params.get("card") || "totoro1";
-    const data = cards[key] || cards.totoro1;
+    const cardPicker = document.getElementById("cardPicker");
+    const cardEntries = Object.entries(cards);
+    cardEntries.forEach(([key, card]) => {
+      const option = document.createElement("option");
+      option.value = key;
+      option.textContent = `${card.title} (${key})`;
+      cardPicker.appendChild(option);
+    });
 
-    document.getElementById("title").textContent = data.title;
-    document.getElementById("subtitle").textContent = data.subtitle;
-    document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`;
-    document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
+    let key = params.get("card") || "totoro1";
+    if (!cards[key]) key = "totoro1";
+    let data = cards[key];
+    cardPicker.value = key;
+
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+    const vinylArt = document.getElementById("vinylArt");
+    const bgBlur = document.getElementById("bgBlur");
+    const vinyl = document.getElementById("vinyl");
+    const statusText = document.getElementById("statusText");
+    let player;
+    let isPlaying = false;
+
+    function showCard(cardKey, updateUrl = false) {
+      key = cardKey;
+      data = cards[key];
+      title.textContent = data.title;
+      subtitle.textContent = data.subtitle;
+      vinylArt.style.backgroundImage = `url('${data.image}')`;
+      bgBlur.style.backgroundImage = `url('${data.image}')`;
+      cardPicker.value = key;
+
+      if (updateUrl) {
+        const nextParams = new URLSearchParams(window.location.search);
+        nextParams.set("card", key);
+        window.history.replaceState(null, "", `${window.location.pathname}?${nextParams.toString()}${window.location.hash}`);
+      }
+
+      if (player && typeof player.cueVideoById === "function") {
+        player.cueVideoById(data.videoId);
+        isPlaying = false;
+        vinyl.classList.remove("playing");
+        statusText.textContent = "▶ Tap Vinyl to Play";
+      }
+    }
+
+    showCard(key);
+    cardPicker.addEventListener("change", function () {
+      showCard(cardPicker.value, true);
+    });
 
     const tag = document.createElement("script");
     tag.src = ["https://", "www.youtube", ".com/iframe_api"].join("");
     document.head.appendChild(tag);
-
-    let player;
-    let isPlaying = false;
-    const vinyl = document.getElementById("vinyl");
-    const statusText = document.getElementById("statusText");
 
     window.onYouTubeIframeAPIReady = function () {
       player = new YT.Player("ytplayer", {
