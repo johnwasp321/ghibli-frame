@@ -10,7 +10,7 @@
     .bg-blur { position: fixed; inset: -20px; background-size: cover; background-position: center; filter: blur(28px) brightness(0.45); z-index: 0; transition: background-image 0.5s ease; }
     .song-menu { position: fixed; top: 16px; left: 16px; z-index: 5; text-align: left; }
     .menu-toggle { width: 28px; height: 28px; display: grid; place-items: center; color: #f4f7f5; background: transparent; border: none; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55)); }
-    .menu-toggle:focus-visible, .song-link:focus-visible, .transport-btn:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
+    .menu-toggle:focus-visible, .song-link:focus-visible, .transport-btn:focus-visible, .progress-slider:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
     .menu-toggle::before { content: ""; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid currentColor; transition: transform 0.2s ease; }
     .menu-toggle[aria-expanded="true"]::before { transform: rotate(180deg); }
     .song-menu-list { position: absolute; top: 34px; left: 0; width: min(290px, calc(100vw - 32px)); padding: 8px; display: grid; gap: 5px; list-style: none; background: transparent; border: none; box-shadow: none; opacity: 0; visibility: hidden; transform: translateY(-10px) scale(0.98); transform-origin: top left; transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s; }
@@ -19,7 +19,7 @@
     .song-link:hover, .song-link[aria-current="page"] { background: rgba(18, 24, 22, 0.78); }
     .mini-vinyl { width: 64px; height: 64px; flex: 0 0 64px; display: grid; place-items: center; border: 2px solid #292929; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 1px, rgba(255,255,255,0.16) 1.5px, transparent 2px 3px), radial-gradient(circle, #151515 0 30%, #080808 31% 100%); box-shadow: 0 3px 8px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.12); }
     .mini-vinyl-art { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #bcae83; background-size: cover; background-position: center; box-shadow: 0 0 0 1px #111; }
-    .card { position: relative; z-index: 1; background: rgba(18, 24, 22, 0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 28px; padding: 36px 24px; max-width: 360px; width: 100%; box-shadow: 0 24px 48px rgba(0,0,0,0.55); }
+    .card { position: relative; z-index: 1; background: rgba(18, 24, 22, 0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.16); border-radius: 28px; padding: 36px 24px; max-width: 360px; width: 100%; box-shadow: 0 24px 48px rgba(0,0,0,0.55); }
     .vinyl-btn { background: none; border: none; padding: 0; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; display: block; margin: 0 auto 24px; border-radius: 50%; }
     .vinyl-btn:focus-visible { outline: 2px solid #d5c59a; outline-offset: 7px; }
     .vinyl { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 34% 27%, rgba(255,255,255,0.13) 0, rgba(255,255,255,0.035) 13%, transparent 35%), radial-gradient(circle, #181818 0 25%, #090909 26% 27%, #202020 28% 29%, #0b0b0b 30% 31%, #1a1a1a 32% 33%, #080808 34% 100%); border: 5px solid #171717; display: flex; align-items: center; justify-content: center; animation: spin 7s linear infinite; animation-play-state: paused; box-shadow: 0 16px 34px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(255,255,255,0.18), inset 0 0 14px rgba(0,0,0,0.9); transition: transform 0.2s ease; position: relative; isolation: isolate; }
@@ -32,21 +32,20 @@
     @keyframes spin { 100% { transform: rotate(360deg); } }
     h1 { font-size: 1.45rem; margin-bottom: 6px; letter-spacing: 0.3px; }
     p.subtitle { font-size: 0.92rem; opacity: 0.78; margin-bottom: 15px; }
-    .status-text { display: block; color: rgba(244,247,245,0.78); font-size: 0.85rem; letter-spacing: 0.2px; margin-bottom: 16px; }
-    .progress-wrap { width: 100%; margin: 0 auto 12px; }
-    .progress-slider { display: block; width: 100%; height: 16px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; touch-action: pan-y; }
-    .progress-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: linear-gradient(to right, #d5c59a 0 var(--progress, 0%), rgba(255,255,255,0.25) var(--progress, 0%) 100%); }
-    .progress-slider::-moz-range-track { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.25); }
-    .progress-slider::-moz-range-progress { height: 4px; border-radius: 999px; background: #d5c59a; }
-    .progress-slider::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -4px; appearance: none; -webkit-appearance: none; border: 2px solid #f4f7f5; border-radius: 50%; background: #bcae83; box-shadow: 0 1px 5px rgba(0,0,0,0.5); }
-    .progress-slider::-moz-range-thumb { width: 9px; height: 9px; border: 2px solid #f4f7f5; border-radius: 50%; background: #bcae83; box-shadow: 0 1px 5px rgba(0,0,0,0.5); }
-    .progress-slider:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; border-radius: 8px; }
-    .time-labels { display: flex; justify-content: space-between; color: rgba(244,247,245,0.72); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-    .transport-controls { display: flex; justify-content: space-between; align-items: center; width: 100%; }
-    .transport-btn { min-width: 36px; height: 36px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: rgba(244,247,245,0.8); background: transparent; border: none; border-radius: 50%; font-size: 0.72rem; cursor: pointer; transition: color 0.15s ease, transform 0.15s ease; }
-    .transport-btn:hover { color: #fff; transform: scale(1.08); }
+    .status-text { display: block; color: rgba(244,247,245,0.78); font-size: 0.85rem; letter-spacing: 0.2px; margin-bottom: 14px; }
+    .transport-controls { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 5px; }
+    .transport-btn { width: 46px; height: 46px; padding: 8px; display: inline-flex; align-items: center; justify-content: center; color: rgba(244,247,245,0.88); background: transparent; border: none; border-radius: 50%; cursor: pointer; transition: color 0.15s ease, transform 0.15s ease; }
+    .transport-btn:hover { color: #fff; transform: scale(1.1); }
     .transport-btn[aria-pressed="true"] { color: #e8d9ad; }
-    .transport-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .transport-btn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .progress-wrap { width: 100%; margin: 0 auto; }
+    .time-labels { display: flex; justify-content: space-between; color: rgba(244,247,245,0.72); font-size: 0.75rem; font-variant-numeric: tabular-nums; margin-bottom: 3px; }
+    .progress-slider { display: block; width: 100%; height: 12px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; touch-action: pan-y; }
+    .progress-slider::-webkit-slider-runnable-track { height: 2px; border-radius: 999px; background: linear-gradient(to right, #d5c59a 0 var(--progress, 0%), rgba(255,255,255,0.25) var(--progress, 0%) 100%); }
+    .progress-slider::-moz-range-track { height: 2px; border-radius: 999px; background: rgba(255,255,255,0.25); }
+    .progress-slider::-moz-range-progress { height: 2px; border-radius: 999px; background: #d5c59a; }
+    .progress-slider::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -4px; appearance: none; -webkit-appearance: none; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; box-shadow: 0 1px 5px rgba(0,0,0,0.5); }
+    .progress-slider::-moz-range-thumb { width: 8px; height: 8px; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; box-shadow: 0 1px 5px rgba(0,0,0,0.5); }
     .hidden-audio { position: fixed; bottom: 0; right: 0; width: 10px; height: 10px; opacity: 0.001; pointer-events: none; overflow: hidden; }
     @media (max-width: 420px) { .song-menu { top: 12px; left: 12px; } .song-menu-list { width: min(280px, calc(100vw - 24px)); } .mini-vinyl { width: 58px; height: 58px; flex-basis: 58px; } .mini-vinyl-art { width: 28px; height: 28px; } .song-link { min-height: 70px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
@@ -65,13 +64,13 @@
     <h1 id="title">Song Title</h1>
     <p class="subtitle" id="subtitle">Artist / Movie</p>
     <div class="status-text" id="statusText" aria-live="polite">▶ Tap Vinyl to Play</div>
-    <div class="progress-wrap">
-      <input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" step="1" aria-label="Song position" aria-valuetext="0:00 elapsed, 0:00 remaining" />
-      <div class="time-labels"><span id="elapsedTime">0:00</span><span id="remainingTime">-0:00</span></div>
-    </div>
     <div class="transport-controls" aria-label="Playback controls">
       <button class="transport-btn" id="restartBtn" type="button" aria-label="Restart song" title="Restart song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7a5 5 0 1 1 1.2 4.7"/><path d="M3 3v4h4"/><path d="M8 5v3l2 1.2"/></svg></button>
-      <button class="transport-btn" id="loopBtn" type="button" aria-label="Turn looping off" aria-pressed="true" title="Loop is on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h8l-2-2"/><path d="m11 3 2 2-2 2"/><path d="M13 11H5l2 2"/><path d="m5 13-2-2 2-2"/></svg><span id="loopLabel">On</span></button>
+      <button class="transport-btn" id="loopBtn" type="button" aria-label="Turn looping off" aria-pressed="true" title="Loop is on"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h8l-2-2"/><path d="m11 3 2 2-2 2"/><path d="M13 11H5l2 2"/><path d="m5 13-2-2 2-2"/></svg></button>
+    </div>
+    <div class="progress-wrap">
+      <div class="time-labels"><span id="elapsedTime">0:00</span><span id="remainingTime">-0:00</span></div>
+      <input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" step="1" aria-label="Song position" aria-valuetext="0:00 elapsed, 0:00 remaining" />
     </div>
   </main>
   <div class="hidden-audio"><div id="ytplayer"></div></div>
@@ -147,11 +146,9 @@
     const vinylBtn = document.getElementById("vinylBtn");
     const statusText = document.getElementById("statusText");
     const loopBtn = document.getElementById("loopBtn");
-    const loopLabel = document.getElementById("loopLabel");
     const progressSlider = document.getElementById("progressSlider");
     const elapsedTime = document.getElementById("elapsedTime");
     const remainingTime = document.getElementById("remainingTime");
-
     function formatTime(seconds) {
       if (!Number.isFinite(seconds) || seconds < 0) seconds = 0;
       const wholeSeconds = Math.floor(seconds);
@@ -194,7 +191,6 @@
       loopBtn.setAttribute("aria-pressed", String(loopEnabled));
       loopBtn.setAttribute("aria-label", loopEnabled ? "Turn looping off" : "Turn looping on");
       loopBtn.title = `Loop is ${loopEnabled ? "on" : "off"}`;
-      loopLabel.textContent = loopEnabled ? "On" : "Off";
     });
     setInterval(updateProgress, 500);
 
