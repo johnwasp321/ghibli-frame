@@ -50,63 +50,70 @@
       -webkit-tap-highlight-color: transparent;
       display: block;
       margin: 0 auto 24px;
+      border-radius: 50%;
     }
+    .vinyl-btn:focus-visible { outline: 2px solid #d5c59a; outline-offset: 7px; }
     .vinyl {
       width: 220px;
       height: 220px;
       border-radius: 50%;
       background:
-        repeating-radial-gradient(circle, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 2px, transparent 5px),
-        radial-gradient(circle, #111 42%, #1e1e1e 44%, #111 46%, #191919 65%, #0d0d0d 100%);
-      border: 5px solid rgba(255,255,255,0.14);
+        radial-gradient(circle at 34% 27%, rgba(255,255,255,0.13) 0, rgba(255,255,255,0.035) 13%, transparent 35%),
+        radial-gradient(circle, #181818 0 25%, #090909 26% 27%, #202020 28% 29%, #0b0b0b 30% 31%, #1a1a1a 32% 33%, #080808 34% 100%);
+      border: 5px solid #171717;
       display: flex;
       align-items: center;
       justify-content: center;
       animation: spin 7s linear infinite;
       animation-play-state: paused;
-      box-shadow: 0 16px 34px rgba(0,0,0,0.65);
+      box-shadow: 0 16px 34px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(255,255,255,0.18), inset 0 0 14px rgba(0,0,0,0.9);
       transition: transform 0.2s ease;
       position: relative;
+      isolation: isolate;
     }
-    .vinyl-btn:active .vinyl {
-      transform: scale(0.96);
+    .vinyl::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, transparent 0 2px, rgba(255,255,255,0.12) 2.5px, transparent 3px 5px);
+      opacity: 0.38;
+      z-index: -1;
     }
-    .vinyl.playing {
-      animation-play-state: running;
+    .vinyl::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: linear-gradient(125deg, rgba(255,255,255,0.2), transparent 25% 63%, rgba(255,255,255,0.055) 72%, transparent 82%);
+      pointer-events: none;
     }
+    .vinyl-btn:active .vinyl { transform: scale(0.96); }
+    .vinyl.playing { animation-play-state: running; }
     .vinyl-art {
-      width: 108px;
-      height: 108px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
       background-size: cover;
       background-position: center;
-      border: 3px solid #111;
-      box-shadow: inset 0 0 8px rgba(0,0,0,0.5);
+      border: 5px solid #bcae83;
+      box-shadow: 0 0 0 3px #191919, inset 0 0 9px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.7);
+      position: relative;
+      z-index: 1;
     }
     .vinyl-hole {
-      width: 16px;
-      height: 16px;
-      background: #111;
-      border: 2px solid rgba(255,255,255,0.2);
+      width: 12px;
+      height: 12px;
+      background: radial-gradient(circle at 35% 30%, #333, #050505 70%);
+      border: 1px solid rgba(255,255,255,0.45);
       border-radius: 50%;
       position: absolute;
+      z-index: 2;
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.55);
     }
     @keyframes spin { 100% { transform: rotate(360deg); } }
     h1 { font-size: 1.45rem; margin-bottom: 6px; letter-spacing: 0.3px; }
-    p.subtitle { font-size: 0.92rem; opacity: 0.78; margin-bottom: 18px; }
-    .card-picker {
-      display: block;
-      width: 100%;
-      margin: 0 0 18px;
-      padding: 11px 14px;
-      color: #f4f7f5;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 12px;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-    .card-picker option { color: #17211b; }
+    p.subtitle { font-size: 0.92rem; opacity: 0.78; margin-bottom: 22px; }
     .status-pill {
       display: inline-block;
       background: rgba(255, 255, 255, 0.14);
@@ -132,7 +139,7 @@
   <div class="bg-blur" id="bgBlur"></div>
 
   <div class="card">
-    <button class="vinyl-btn" id="vinylBtn" aria-label="Play or Pause">
+    <button class="vinyl-btn" id="vinylBtn" aria-label="Play or Pause" aria-pressed="false">
       <div class="vinyl" id="vinyl">
         <div class="vinyl-art" id="vinylArt"></div>
         <div class="vinyl-hole"></div>
@@ -140,8 +147,6 @@
     </button>
     <h1 id="title">Song Title</h1>
     <p class="subtitle" id="subtitle">Artist / Movie</p>
-    <label class="visually-hidden" for="cardPicker">Choose a card</label>
-    <select class="card-picker" id="cardPicker" aria-label="Choose a card"></select>
     <div class="status-pill" id="statusText">▶ Tap Vinyl to Play</div>
   </div>
 
@@ -190,60 +195,23 @@
     };
 
     const params = new URLSearchParams(window.location.search);
-    const cardPicker = document.getElementById("cardPicker");
-    const cardEntries = Object.entries(cards);
-    cardEntries.forEach(([key, card]) => {
-      const option = document.createElement("option");
-      option.value = key;
-      option.textContent = `${card.title} (${key})`;
-      cardPicker.appendChild(option);
-    });
+    const requestedKey = params.get("card") || "totoro1";
+    const data = cards[requestedKey] || cards.totoro1;
 
-    let key = params.get("card") || "totoro1";
-    if (!cards[key]) key = "totoro1";
-    let data = cards[key];
-    cardPicker.value = key;
-
-    const title = document.getElementById("title");
-    const subtitle = document.getElementById("subtitle");
-    const vinylArt = document.getElementById("vinylArt");
-    const bgBlur = document.getElementById("bgBlur");
-    const vinyl = document.getElementById("vinyl");
-    const statusText = document.getElementById("statusText");
-    let player;
-    let isPlaying = false;
-
-    function showCard(cardKey, updateUrl = false) {
-      key = cardKey;
-      data = cards[key];
-      title.textContent = data.title;
-      subtitle.textContent = data.subtitle;
-      vinylArt.style.backgroundImage = `url('${data.image}')`;
-      bgBlur.style.backgroundImage = `url('${data.image}')`;
-      cardPicker.value = key;
-
-      if (updateUrl) {
-        const nextParams = new URLSearchParams(window.location.search);
-        nextParams.set("card", key);
-        window.history.replaceState(null, "", `${window.location.pathname}?${nextParams.toString()}${window.location.hash}`);
-      }
-
-      if (player && typeof player.cueVideoById === "function") {
-        player.cueVideoById(data.videoId);
-        isPlaying = false;
-        vinyl.classList.remove("playing");
-        statusText.textContent = "▶ Tap Vinyl to Play";
-      }
-    }
-
-    showCard(key);
-    cardPicker.addEventListener("change", function () {
-      showCard(cardPicker.value, true);
-    });
+    document.getElementById("title").textContent = data.title;
+    document.getElementById("subtitle").textContent = data.subtitle;
+    document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`;
+    document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
 
     const tag = document.createElement("script");
     tag.src = ["https://", "www.youtube", ".com/iframe_api"].join("");
     document.head.appendChild(tag);
+
+    let player;
+    let isPlaying = false;
+    const vinyl = document.getElementById("vinyl");
+    const vinylBtn = document.getElementById("vinylBtn");
+    const statusText = document.getElementById("statusText");
 
     window.onYouTubeIframeAPIReady = function () {
       player = new YT.Player("ytplayer", {
@@ -261,10 +229,12 @@
             if (event.data === YT.PlayerState.PLAYING) {
               isPlaying = true;
               vinyl.classList.add("playing");
+              vinylBtn.setAttribute("aria-pressed", "true");
               statusText.textContent = "⏸ Playing • Tap Vinyl to Pause";
             } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
               isPlaying = false;
               vinyl.classList.remove("playing");
+              vinylBtn.setAttribute("aria-pressed", "false");
               statusText.textContent = "▶ Tap Vinyl to Play";
             }
           }
@@ -272,7 +242,7 @@
       });
     };
 
-    document.getElementById("vinylBtn").addEventListener("click", function () {
+    vinylBtn.addEventListener("click", function () {
       if (!player || typeof player.playVideo !== "function") return;
       if (isPlaying) {
         player.pauseVideo();
