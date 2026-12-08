@@ -8,9 +8,9 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0d1f16; color: #f4f7f5; padding: 20px; text-align: center; overflow: hidden; position: relative; }
     .bg-blur { position: fixed; inset: -20px; background-size: cover; background-position: center; filter: blur(28px) brightness(0.45); z-index: 0; transition: background-image 0.5s ease; }
-    .light-dots { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-    .light-dot { position: absolute; left: var(--x); top: var(--y); width: var(--dot-size); height: var(--dot-size); border-radius: 50%; background: #fff3c4; opacity: 0; box-shadow: 0 0 4px 1px rgba(255,244,198,.6), 0 0 10px 2px rgba(255,224,153,.3); animation: drift-fade var(--duration) ease-in-out var(--delay) infinite; will-change: transform, opacity; }
-    @keyframes drift-fade { 0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(.65); } 18% { opacity: var(--peak-opacity); } 62% { opacity: calc(var(--peak-opacity) * .8); } 100% { opacity: 0; transform: translate3d(var(--drift-x), -42px, 0) scale(1.05); } }
+    .light-dots { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+    .light-dot { position: absolute; left: var(--x); top: var(--y); width: var(--dot-size); height: var(--dot-size); border-radius: 50%; background: #fff8d8; opacity: 0; box-shadow: 0 0 5px 2px rgba(255,249,220,.9), 0 0 13px 4px rgba(255,229,157,.58), 0 0 24px 6px rgba(255,210,120,.24); animation: drift-fade var(--duration) ease-in-out forwards; will-change: transform, opacity; }
+    @keyframes drift-fade { 0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(.5); } 16% { opacity: var(--peak-opacity); } 58% { opacity: var(--peak-opacity); } 100% { opacity: 0; transform: translate3d(var(--drift-x), -68px, 0) scale(1.2); } }
     .song-menu { position: fixed; top: 16px; left: 16px; z-index: 5; text-align: left; }
     .menu-toggle { width: 28px; height: 28px; display: grid; place-items: center; color: #f4f7f5; background: transparent; border: none; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55)); }
     .menu-toggle:focus-visible, .song-link:focus-visible, .transport-btn:focus-visible, .vinyl-btn:focus-visible, .progress-slider:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
@@ -69,7 +69,6 @@
   <div class="hidden-audio"><div id="ytplayer"></div></div>
   <script>
     const cards = { totoro1: { title: "My Neighbour Totoro", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "1.jpg", videoId: "2x2XA5PBRxQ" }, noface1: { title: "Reprise", subtitle: "Spirited Away • Joe Hisaishi", image: "2.jpg", videoId: "h-i12lUL36Y" }, forest: { title: "Moonlight Flight", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "3.jpg", videoId: "Llg0JgtdL88" }, totoro2: { title: "Always With Me", subtitle: "Spirited Away • Joe Hisaishi", image: "4.jpg", videoId: "Buz-yXHrGkA" }, moon: { title: "Hey Let's Go", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "5.jpg", videoId: "BSgbjdFpm5E" }, noface2: { title: "One Summer's Day", subtitle: "Spirited Away • Joe Hisaishi", image: "6.jpg", videoId: "TK1Ij_-mank" } };
-    const lightCards = new Set(["totoro1", "forest", "moon"]);
     const params = new URLSearchParams(window.location.search), requestedKey = params.get("card") || "totoro1", selectedKey = cards[requestedKey] ? requestedKey : "totoro1", data = cards[selectedKey];
     const songMenu = document.getElementById("songMenu"), menuToggle = document.getElementById("menuToggle"), songMenuList = document.getElementById("songMenuList");
     Object.entries(cards).forEach(([key, card]) => { const item = document.createElement("li"), link = document.createElement("a"); link.className = "song-link"; link.href = `?card=${encodeURIComponent(key)}`; link.setAttribute("aria-label", `Play ${card.title}`); if (key === selectedKey) link.setAttribute("aria-current", "page"); const miniVinyl = document.createElement("span"); miniVinyl.className = "mini-vinyl"; miniVinyl.setAttribute("aria-hidden", "true"); const miniArt = document.createElement("span"); miniArt.className = "mini-vinyl-art"; miniArt.style.backgroundImage = `url('${card.image}')`; miniVinyl.appendChild(miniArt); const songTitle = document.createElement("span"); songTitle.textContent = card.title; link.append(miniVinyl, songTitle); item.appendChild(link); songMenuList.appendChild(item); });
@@ -79,19 +78,22 @@
     document.getElementById("title").textContent = data.title; document.getElementById("subtitle").textContent = data.subtitle; document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`; document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
 
     const lightDots = document.getElementById("lightDots");
-    if (lightCards.has(selectedKey) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      for (let i = 0; i < 22; i++) {
-        const dot = document.createElement("span"); dot.className = "light-dot";
-        dot.style.setProperty("--x", `${4 + Math.random() * 92}%`);
-        dot.style.setProperty("--y", `${12 + Math.random() * 82}%`);
-        dot.style.setProperty("--dot-size", `${1.5 + Math.random() * 2.5}px`);
-        dot.style.setProperty("--duration", `${4.5 + Math.random() * 6}s`);
-        dot.style.setProperty("--delay", `${-Math.random() * 10}s`);
-        dot.style.setProperty("--drift-x", `${-22 + Math.random() * 44}px`);
-        dot.style.setProperty("--peak-opacity", `${.28 + Math.random() * .5}`);
-        lightDots.appendChild(dot);
-      }
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function spawnLightDot() {
+      if (reduceMotion.matches) return;
+      const dot = document.createElement("span");
+      dot.className = "light-dot";
+      dot.style.setProperty("--x", `${3 + Math.random() * 94}%`);
+      dot.style.setProperty("--y", `${15 + Math.random() * 80}%`);
+      dot.style.setProperty("--dot-size", `${2 + Math.random() * 3}px`);
+      dot.style.setProperty("--duration", `${3.2 + Math.random() * 3.2}s`);
+      dot.style.setProperty("--drift-x", `${-28 + Math.random() * 56}px`);
+      dot.style.setProperty("--peak-opacity", `${.72 + Math.random() * .28}`);
+      dot.addEventListener("animationend", () => { dot.remove(); window.setTimeout(spawnLightDot, 80 + Math.random() * 380); }, { once: true });
+      lightDots.appendChild(dot);
     }
+    for (let i = 0; i < 10; i++) window.setTimeout(spawnLightDot, i * 320);
+    reduceMotion.addEventListener?.("change", event => { if (!event.matches) spawnLightDot(); else lightDots.replaceChildren(); });
 
     let player, isPlaying = false, loopEnabled = true, isSeeking = false, duration = 0;
     const vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), statusText = document.getElementById("statusText"), loopBtn = document.getElementById("loopBtn"), progressSlider = document.getElementById("progressSlider"), elapsedTime = document.getElementById("elapsedTime"), remainingTime = document.getElementById("remainingTime");
