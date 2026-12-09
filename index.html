@@ -7,61 +7,42 @@
   <title>Ghibli NFC Vinyl Player</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0d1f16; color: #f4f7f5; padding: 20px; text-align: center; overflow: hidden; }
-    .bg-blur { position: fixed; inset: -20px; background-size: cover; background-position: center; filter: blur(28px) brightness(.45); z-index: 0; pointer-events: none; }
-    .bg-shade { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(110deg, rgba(10,18,16,.48), rgba(7,11,10,.34)); }
-    .light-dots { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
-    .light-dot { position: absolute; left: var(--x); top: var(--y); width: var(--dot-size); height: var(--dot-size); border-radius: 50%; background: #fff8d8; opacity: 0; box-shadow: 0 0 5px 2px rgba(255,248,216,.55), 0 0 12px 5px rgba(255,248,216,.15); animation: drift-fade var(--duration) linear var(--delay) infinite; }
-    @keyframes drift-fade { 0% { opacity: 0; transform: translate3d(0,12px,0) scale(.5); } 16%,58% { opacity: var(--peak-opacity); } 100% { opacity: 0; transform: translate3d(var(--drift-x),-78px,0) scale(1); } }
-    .card { position: relative; z-index: 2; background: rgba(18,24,22,.58); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.17); border-radius: 24px; box-shadow: 0 24px 48px rgba(0,0,0,.48); width: min(360px, calc(100vw - 32px)); padding: 30px 24px 26px; }
-    .vinyl-btn { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; display: block; margin: 0 auto 24px; border-radius: 50%; }
-    .vinyl-btn:focus-visible, .transport-btn:focus-visible, .progress-slider:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
-    .vinyl { width: 220px; height: 220px; max-width: 62vw; max-height: 62vw; border-radius: 50%; background: radial-gradient(circle at 34% 27%, rgba(255,255,255,.13) 0, rgba(255,255,255,.035) 13%, transparent 35%), radial-gradient(circle, #272727 0 62px, #202020 63px 88px, #181818 89px 105px, #0e0e0e 106px 109px); box-shadow: 0 20px 35px rgba(0,0,0,.7), inset 0 0 18px rgba(255,255,255,.08), inset 0 0 0 2px #292929; display: grid; place-items: center; position: relative; animation: spin 6s linear infinite paused; transition: transform .12s ease; }
-    .vinyl::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 2px, rgba(255,255,255,.12) 2.5px, transparent 3px 7px); opacity: .7; }
-    .vinyl::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(125deg, rgba(255,255,255,.2), transparent 25% 63%, rgba(255,255,255,.055) 72%, transparent 76%); mix-blend-mode: screen; opacity: .5; }
-    .vinyl-btn:active .vinyl { transform: scale(.96); }
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0d1f16; color: #f4f7f5; padding: 20px; text-align: center; }
+    .bg-blur { position: fixed; inset: -20px; background-size: cover; background-position: center; filter: blur(28px) brightness(.45); z-index: 0; }
+    .card { position: relative; z-index: 1; background: rgba(18,24,22,.72); border: 1px solid rgba(255,255,255,.17); border-radius: 24px; box-shadow: 0 24px 48px rgba(0,0,0,.48); width: min(360px, calc(100vw - 32px)); padding: 30px 24px 26px; }
+    .vinyl-btn { background: none; border: 0; color: inherit; cursor: pointer; display: block; margin: 0 auto 24px; border-radius: 50%; }
+    .vinyl { width: 220px; height: 220px; max-width: 62vw; max-height: 62vw; border-radius: 50%; background: repeating-radial-gradient(circle, #202020 0 3px, #292929 4px 5px, #151515 6px 8px); box-shadow: 0 20px 35px #000b; display: grid; place-items: center; animation: spin 6s linear infinite paused; }
     .vinyl.playing { animation-play-state: running; }
-    .vinyl-art { width: 96px; height: 96px; border-radius: 50%; background-size: cover; background-position: center; border: 5px solid #bcae83; box-shadow: 0 0 0 3px #191919, inset 0 0 9px rgba(0,0,0,.7); position: relative; z-index: 1; }
-    .vinyl-hole { width: 12px; height: 12px; background: radial-gradient(circle at 35% 30%, #333, #050505 70%); border: 1px solid rgba(255,255,255,.45); border-radius: 50%; position: absolute; z-index: 2; }
+    .vinyl-art { width: 96px; height: 96px; border-radius: 50%; background-size: cover; background-position: center; border: 5px solid #bcae83; position: relative; }
+    .vinyl-art::after { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #111; left: 50%; top: 50%; transform: translate(-50%,-50%); }
     @keyframes spin { to { transform: rotate(360deg); } }
-    h1 { font-size: 1.4rem; line-height: 1.25; margin-bottom: 6px; letter-spacing: .2px; }
-    .subtitle { font-size: .9rem; line-height: 1.4; opacity: .78; margin-bottom: 15px; }
-    .transport-controls { display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; align-items: center; width: 100%; margin-bottom: 12px; }
-    .transport-btn { width: 48px; height: 48px; display: grid; place-items: center; padding: 8px; border: 0; border-radius: 50%; color: rgba(244,247,245,.9); background: transparent; cursor: pointer; transition: color .16s ease, transform .16s ease; }
-    .transport-btn:hover { color: #fff; transform: scale(1.08); }
-    .transport-btn[aria-pressed="true"] { color: #e8d9ad; }
-    .transport-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-    .status-text { min-width: 0; color: rgba(244,247,245,.82); font-size: .8rem; line-height: 1.3; }
-    .progress-wrap { width: 100%; margin: 0 auto; }
-    .time-labels { display: flex; justify-content: space-between; color: rgba(244,247,245,.75); font-size: .73rem; font-variant-numeric: tabular-nums; margin-bottom: 3px; }
-    .progress-slider { display: block; width: 100%; height: 14px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; touch-action: pan-y; }
-    .progress-slider::-webkit-slider-runnable-track { height: 2px; border-radius: 999px; background: linear-gradient(to right, #d5c59a 0 var(--progress,0%), rgba(255,255,255,.3) var(--progress,0%) 100%); }
-    .progress-slider::-moz-range-track { height: 2px; border-radius: 999px; background: rgba(255,255,255,.3); }
-    .progress-slider::-moz-range-progress { height: 2px; border-radius: 999px; background: #d5c59a; }
-    .progress-slider::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -4px; appearance: none; -webkit-appearance: none; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
-    .progress-slider::-moz-range-thumb { width: 10px; height: 10px; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
-    @media (max-width: 420px) { .card { padding: 24px 18px 22px; } .vinyl { width: min(200px, 58vw); height: min(200px, 58vw); } .vinyl-art { width: 88px; height: 88px; } }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } .light-dots { display: none; } .vinyl { animation-duration: .01ms; } }
+    h1 { font-size: 1.4rem; line-height: 1.25; margin-bottom: 6px; }
+    .subtitle { font-size: .9rem; opacity: .78; margin-bottom: 15px; }
+    .transport-controls { display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; align-items: center; margin-bottom: 12px; }
+    .transport-btn { width: 48px; height: 48px; border: 0; border-radius: 50%; color: inherit; background: transparent; cursor: pointer; font-size: 1.2rem; }
+    .status-text { font-size: .8rem; line-height: 1.3; }
+    .time-labels { display: flex; justify-content: space-between; opacity: .75; font-size: .73rem; font-variant-numeric: tabular-nums; }
+    .progress-slider { width: 100%; accent-color: #bcae83; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .vinyl { animation-duration: .01ms; } }
   </style>
 </head>
 <body>
   <div class="bg-blur" id="bgBlur" aria-hidden="true"></div>
-  <div class="bg-shade" aria-hidden="true"></div>
-  <div class="light-dots" id="lightDots" aria-hidden="true"></div>
   <main class="card">
-    <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="Play My Neighbor Totoro - Ending Theme" aria-pressed="false">
-      <span class="vinyl" id="vinyl" aria-hidden="true"><span class="vinyl-art" id="vinylArt"></span><span class="vinyl-hole"></span></span>
+    <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="Play" aria-pressed="false">
+      <span class="vinyl" id="vinyl" aria-hidden="true"><span class="vinyl-art" id="vinylArt"></span></span>
     </button>
     <h1 id="title"></h1>
     <p class="subtitle" id="subtitle"></p>
     <div class="transport-controls" role="group" aria-label="Playback controls">
-      <button class="transport-btn" id="restartBtn" type="button" aria-label="Restart song" title="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/><path d="M12 7v5l3 2"/></svg></button>
+      <button class="transport-btn" id="restartBtn" type="button" aria-label="Restart song" title="Restart">↺</button>
       <span class="status-text" id="statusText" aria-live="polite">Loading…</span>
-      <button class="transport-btn" id="loopBtn" type="button" aria-label="Turn looping off" aria-pressed="true" title="Loop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a4 4 0 0 1 4 4v1M20 7l-3-3M20 7l-3 3M20 17H8a4 4 0 0 1-4-4v-1M4 17l3-3M4 17l3 3"/></svg></button>
+      <button class="transport-btn" id="loopBtn" type="button" aria-label="Turn looping off" aria-pressed="true" title="Loop">⟲</button>
     </div>
     <div class="progress-wrap" role="group" aria-label="Song progress">
       <div class="time-labels"><span id="elapsedTime">0:00</span><span id="remainingTime">-0:00</span></div>
-      <input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" step="1" aria-label="Seek through track" style="--progress:0%" />
+      <input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" step="1" aria-label="Seek through track" />
     </div>
   </main>
   <audio id="audioPlayer" preload="metadata"></audio>
@@ -74,66 +55,56 @@
       castle: { title: "Always With Me", subtitle: "Spirited Away", image: "5.jpg", audio: "Always With Me - Spirited Away (Piano) - rememberFM.mp3" },
       ponyo: { title: "Hey, Let's Go!", subtitle: "My Neighbor Totoro", image: "6.jpg", audio: "Hey lets go! (English ver.) My Neighbor Totoro - Emdrawz.mp3" }
     };
-    const aliases = { "1": "totoro1", "card1": "totoro1", totoro: "totoro1", totoroending: "totoro1", "2": "noface1", "card2": "noface1", reprise: "noface1", "3": "chihiro", "card3": "chihiro", onesummersday: "chihiro", "4": "howls", "card4": "howls", moonlightflight: "howls", "5": "castle", "card5": "castle", alwayswithme: "castle", "6": "ponyo", "card6": "ponyo", heyletsgo: "ponyo" };
+    const aliases = { "1": "totoro1", card1: "totoro1", totoro: "totoro1", totoroending: "totoro1", "2": "noface1", card2: "noface1", reprise: "noface1", "3": "chihiro", card3: "chihiro", onesummersday: "chihiro", "4": "howls", card4: "howls", moonlightflight: "howls", "5": "castle", card5: "castle", alwayswithme: "castle", "6": "ponyo", card6: "ponyo", heyletsgo: "ponyo" };
+    const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, "");
     const params = new URLSearchParams(location.search);
-    const requested = (params.get("card") || params.get("track") || params.get("song") || "totoro1").trim();
-    const normalized = requested.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const key = tracks[requested] ? requested : aliases[requested.toLowerCase()] || aliases[normalized] || Object.keys(tracks).find(trackKey => trackKey.toLowerCase() === normalized) || "totoro1";
+    // NFC cards have used several parameter names; accept them all and also legacy hash links.
+    const requested = ["card", "track", "song", "id", "cardId", "vinyl"].map(name => params.get(name)).find(value => value && value.trim())?.trim()
+      || decodeURIComponent(location.hash.slice(1)).trim();
+    const normalized = normalize(requested || "");
+    const key = requested ? (tracks[requested] ? requested : aliases[requested.toLowerCase()] || aliases[normalized]
+      || Object.keys(tracks).find(trackKey => normalize(trackKey) === normalized || normalize(tracks[trackKey].title) === normalized
+        || normalize(tracks[trackKey].audio.replace(/\.mp3$/i, "")) === normalized || normalize(tracks[trackKey].image.replace(/\.jpg$/i, "")) === normalized)) : "totoro1";
     const data = tracks[key];
     const audio = document.getElementById("audioPlayer"), status = document.getElementById("statusText"), vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), slider = document.getElementById("progressSlider"), loopBtn = document.getElementById("loopBtn");
-    document.title = `${data.title} | Ghibli Vinyl Player`;
-    document.getElementById("title").textContent = data.title;
-    document.getElementById("subtitle").textContent = data.subtitle;
-    vinylBtn.setAttribute("aria-label", `Play ${data.title}`);
-    document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`;
-    document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
-    function encodePathSegment(value) { return encodeURIComponent(value).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`); }
-    const audioUrl = new URL(data.audio.split("/").map(encodePathSegment).join("/"), new URL(".", document.baseURI));
-    audio.src = audioUrl.href;
-    audio.load();
-    audio.loop = true;
-    let isSeeking = false;
-    function formatTime(seconds) { seconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; }
-    function setPlaying(playing) { vinyl.classList.toggle("playing", playing); vinylBtn.setAttribute("aria-pressed", String(playing)); vinylBtn.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${data.title}`); }
-    function playAudio() { const result = audio.play(); if (result && typeof result.catch === "function") result.catch(() => { setPlaying(false); status.textContent = `Unable to play ${data.title}. Check the MP3 file.`; }); }
-    vinylBtn.addEventListener("click", () => { if (audio.paused) playAudio(); else audio.pause(); });
-    document.getElementById("restartBtn").addEventListener("click", () => { audio.currentTime = 0; playAudio(); });
-    loopBtn.addEventListener("click", () => { audio.loop = !audio.loop; loopBtn.setAttribute("aria-pressed", String(audio.loop)); loopBtn.setAttribute("aria-label", audio.loop ? "Turn looping off" : "Turn looping on"); });
-    audio.addEventListener("playing", () => { setPlaying(true); status.textContent = `Playing ${data.title}`; });
-    audio.addEventListener("waiting", () => { setPlaying(false); status.textContent = `Loading ${data.title}…`; });
-    audio.addEventListener("pause", () => { setPlaying(false); if (audio.currentTime > 0 && !audio.ended) status.textContent = `Paused — ${data.title}`; });
-    audio.addEventListener("ended", () => { setPlaying(false); status.textContent = `${data.title} finished`; });
-    audio.addEventListener("loadedmetadata", () => { slider.max = Math.max(1, Math.floor(audio.duration || 1)); status.textContent = `Ready — tap the record to play ${data.title}`; });
-    audio.addEventListener("error", () => { setPlaying(false); status.textContent = `Could not load MP3: ${data.title}`; console.error("Audio failed to load:", audio.currentSrc, audio.error); });
-    audio.addEventListener("timeupdate", () => {
-      const current = audio.currentTime || 0, duration = audio.duration || 0;
-      document.getElementById("elapsedTime").textContent = formatTime(current);
-      document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - current))}`;
-      if (!isSeeking) { slider.value = Math.floor(current); slider.style.setProperty("--progress", `${duration ? current / duration * 100 : 0}%`); }
-    });
-    slider.addEventListener("input", () => {
-      isSeeking = true;
-      const value = Number(slider.value), duration = audio.duration || 0;
-      document.getElementById("elapsedTime").textContent = formatTime(value);
-      document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - value))}`;
-      slider.style.setProperty("--progress", `${duration ? value / duration * 100 : 0}%`);
-    });
-    slider.addEventListener("change", () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(slider.value); isSeeking = false; });
-    const lightDots = document.getElementById("lightDots"), reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function spawnLightDot() {
-      if (reducedMotion.matches) return;
-      const dot = document.createElement("span"); dot.className = "light-dot";
-      dot.style.setProperty("--x", `${3 + Math.random() * 94}%`);
-      dot.style.setProperty("--y", `${18 + Math.random() * 78}%`);
-      dot.style.setProperty("--dot-size", `${1.5 + Math.random() * 2.5}px`);
-      dot.style.setProperty("--duration", `${7 + Math.random() * 8}s`);
-      dot.style.setProperty("--delay", `${Math.random() * -12}s`);
-      dot.style.setProperty("--peak-opacity", `${.65 + Math.random() * .35}`);
-      dot.style.setProperty("--drift-x", `${-24 + Math.random() * 48}px`);
-      lightDots.appendChild(dot);
+    if (!data) {
+      document.getElementById("title").textContent = "Unknown vinyl card";
+      status.textContent = `No song matches “${requested}”. Use card=1 through card=6.`;
+      vinylBtn.disabled = true;
+    } else {
+      document.title = `${data.title} | Ghibli Vinyl Player`;
+      document.getElementById("title").textContent = data.title;
+      document.getElementById("subtitle").textContent = data.subtitle;
+      vinylBtn.setAttribute("aria-label", `Play ${data.title}`);
+      document.getElementById("vinylArt").style.backgroundImage = `url("${encodeURI(data.image)}")`;
+      document.getElementById("bgBlur").style.backgroundImage = `url("${encodeURI(data.image)}")`;
+      // Encode the whole asset filename as one URL path segment (including punctuation and Unicode).
+      const audioUrl = new URL(encodeURIComponent(data.audio).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`), document.baseURI);
+      audio.src = audioUrl.href;
+      audio.load();
+      audio.loop = true;
+      let isSeeking = false;
+      function formatTime(seconds) { seconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; }
+      function setPlaying(playing) { vinyl.classList.toggle("playing", playing); vinylBtn.setAttribute("aria-pressed", String(playing)); vinylBtn.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${data.title}`); }
+      function playAudio() { const result = audio.play(); if (result && typeof result.catch === "function") result.catch(() => { setPlaying(false); status.textContent = `Unable to play ${data.title}. Check the MP3 file.`; }); }
+      vinylBtn.addEventListener("click", () => { if (audio.paused) playAudio(); else audio.pause(); });
+      document.getElementById("restartBtn").addEventListener("click", () => { audio.currentTime = 0; playAudio(); });
+      loopBtn.addEventListener("click", () => { audio.loop = !audio.loop; loopBtn.setAttribute("aria-pressed", String(audio.loop)); loopBtn.setAttribute("aria-label", audio.loop ? "Turn looping off" : "Turn looping on"); });
+      audio.addEventListener("playing", () => { setPlaying(true); status.textContent = `Playing ${data.title}`; });
+      audio.addEventListener("waiting", () => { setPlaying(false); status.textContent = `Loading ${data.title}…`; });
+      audio.addEventListener("pause", () => { setPlaying(false); if (audio.currentTime > 0 && !audio.ended) status.textContent = `Paused — ${data.title}`; });
+      audio.addEventListener("ended", () => { setPlaying(false); status.textContent = `${data.title} finished`; });
+      audio.addEventListener("loadedmetadata", () => { slider.max = Math.max(1, Math.floor(audio.duration || 1)); status.textContent = `Ready — tap the record to play ${data.title}`; });
+      audio.addEventListener("error", () => { setPlaying(false); status.textContent = `Could not load MP3: ${data.title}`; console.error("Audio failed to load:", audio.currentSrc, audio.error); });
+      audio.addEventListener("timeupdate", () => {
+        const current = audio.currentTime || 0, duration = audio.duration || 0;
+        document.getElementById("elapsedTime").textContent = formatTime(current);
+        document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - current))}`;
+        if (!isSeeking) slider.value = Math.floor(current);
+      });
+      slider.addEventListener("input", () => { isSeeking = true; const value = Number(slider.value), duration = audio.duration || 0; document.getElementById("elapsedTime").textContent = formatTime(value); document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - value))}`; });
+      slider.addEventListener("change", () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(slider.value); isSeeking = false; });
     }
-    for (let i = 0; i < 10; i++) window.setTimeout(spawnLightDot, i * 320);
-    reducedMotion.addEventListener?.("change", event => { if (!event.matches) spawnLightDot(); else lightDots.replaceChildren(); });
   </script>
 </body>
 </html>
