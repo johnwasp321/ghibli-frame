@@ -74,9 +74,11 @@
       castle: { title: "Always With Me", subtitle: "Spirited Away", image: "5.jpg", audio: "Always With Me - Spirited Away (Piano) - rememberFM.mp3" },
       ponyo: { title: "Hey, Let's Go!", subtitle: "My Neighbor Totoro", image: "6.jpg", audio: "Hey lets go! (English ver.) My Neighbor Totoro - Emdrawz.mp3" }
     };
+    const aliases = { "1": "totoro1", "card1": "totoro1", totoro: "totoro1", totoroending: "totoro1", "2": "noface1", "card2": "noface1", reprise: "noface1", "3": "chihiro", "card3": "chihiro", onesummersday: "chihiro", "4": "howls", "card4": "howls", moonlightflight: "howls", "5": "castle", "card5": "castle", alwayswithme: "castle", "6": "ponyo", "card6": "ponyo", heyletsgo: "ponyo" };
     const params = new URLSearchParams(location.search);
-    const requestedKey = params.get("card") || "totoro1";
-    const key = tracks[requestedKey] ? requestedKey : "totoro1";
+    const requested = (params.get("card") || params.get("track") || params.get("song") || "totoro1").trim();
+    const normalized = requested.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const key = tracks[requested] ? requested : aliases[requested.toLowerCase()] || aliases[normalized] || Object.keys(tracks).find(trackKey => trackKey.toLowerCase() === normalized) || "totoro1";
     const data = tracks[key];
     const audio = document.getElementById("audioPlayer"), status = document.getElementById("statusText"), vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), slider = document.getElementById("progressSlider"), loopBtn = document.getElementById("loopBtn");
     document.title = `${data.title} | Ghibli Vinyl Player`;
@@ -86,7 +88,9 @@
     document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`;
     document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
     function encodePathSegment(value) { return encodeURIComponent(value).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`); }
-    audio.src = new URL(data.audio.split("/").map(encodePathSegment).join("/"), document.baseURI).href;
+    const audioUrl = new URL(data.audio.split("/").map(encodePathSegment).join("/"), new URL(".", document.baseURI));
+    audio.src = audioUrl.href;
+    audio.load();
     audio.loop = true;
     let isSeeking = false;
     function formatTime(seconds) { seconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; }
