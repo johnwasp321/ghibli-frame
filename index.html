@@ -11,11 +11,11 @@
     body { min-height: 100vh; margin: 0; padding: 24px; display: grid; place-items: center; color: #f4f7f5; background: #0d1f16; text-align: center; }
     .backdrop { position: fixed; inset: -24px; z-index: -2; background: center / cover no-repeat; filter: blur(28px) brightness(.35); }
     .light-field { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
-    .light-dot { position: absolute; width: var(--dot-size, 5px); height: var(--dot-size, 5px); border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px #fff, 0 0 22px 9px #bdeaff, 0 0 42px 14px #76cfffaa; opacity: 0; animation: drift-fade var(--life, 7s) ease-in-out forwards; }
+    .light-dot { position: absolute; width: var(--dot-size, 5px); height: var(--dot-size, 5px); border-radius: 50%; background: #fff1c7; box-shadow: 0 0 8px 2px #fff1c7cc, 0 0 18px 7px #e7c98a66, 0 0 32px 11px #bda66a44; opacity: 0; animation: drift-fade var(--life, 7s) ease-in-out forwards; }
     @keyframes drift-fade {
       0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(.65); }
-      12% { opacity: 1; }
-      76% { opacity: .95; }
+      12% { opacity: .82; }
+      76% { opacity: .72; }
       100% { opacity: 0; transform: translate3d(var(--drift-x, 18px), var(--drift-y, -30px), 0) scale(1.2); }
     }
     .player { position: relative; z-index: 1; width: min(430px, 100%); padding: 24px 28px; border: 1px solid #ffffff2b; border-radius: 24px; background: #121816d9; box-shadow: 0 24px 48px #0008; }
@@ -78,7 +78,7 @@
       dot.addEventListener("animationend", () => { dot.remove(); addLightDot(); }, { once: true });
       lightField.appendChild(dot);
     }
-    for (let i = 0; i < 32; i += 1) addLightDot();
+    for (let i = 0; i < 16; i += 1) addLightDot();
 
     // Fixed NFC codes 1–6 are in the requested physical-card order.
     const tracks = {
