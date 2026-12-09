@@ -49,7 +49,7 @@
   <div class="bg-shade" aria-hidden="true"></div>
   <div class="light-dots" id="lightDots" aria-hidden="true"></div>
   <main class="card">
-    <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="Play My Neighbor Totoro - Ending Theme Song" aria-pressed="false">
+    <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="Play My Neighbor Totoro - Ending Theme" aria-pressed="false">
       <span class="vinyl" id="vinyl" aria-hidden="true"><span class="vinyl-art" id="vinylArt"></span><span class="vinyl-hole"></span></span>
     </button>
     <h1 id="title"></h1>
@@ -68,7 +68,7 @@
   <script>
     const tracks = {
       totoro1: { title: "My Neighbor Totoro - Ending Theme", subtitle: "My Neighbor Totoro", image: "1.jpg", audio: "My Neighbor Totoro - Ending Theme Song - Nemurio.mp3" },
-      noface1: { title: "Reprise", subtitle: "Spirited Away", image: "2.jpg", audio: "Reprise (from 'Spirited Away') - Joe Hisaishi.mp3" },
+      noface1: { title: "Reprise", subtitle: "Spirited Away", image: "2.jpg", audio: "Reprise (From 'Spirited Away') - Joe Hisaishi(1).mp3" },
       chihiro: { title: "One Summer's Day", subtitle: "Spirited Away", image: "3.jpg", audio: "One Summer's Day (from 'Spirited Away') - Joe Hisaishi.mp3" },
       howls: { title: "Moonlight Flight", subtitle: "My Neighbor Totoro", image: "4.jpg", audio: "Moonlight Flight (From ＂My Neighbor Totoro＂) - An Invitation.mp3" },
       castle: { title: "Always With Me", subtitle: "Spirited Away", image: "5.jpg", audio: "Always With Me - Spirited Away (Piano) - rememberFM.mp3" },
@@ -114,7 +114,6 @@
       slider.style.setProperty("--progress", `${duration ? value / duration * 100 : 0}%`);
     });
     slider.addEventListener("change", () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(slider.value); isSeeking = false; });
-
     const lightDots = document.getElementById("lightDots"), reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     function spawnLightDot() {
       if (reducedMotion.matches) return;
