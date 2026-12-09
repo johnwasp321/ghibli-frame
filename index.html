@@ -1,110 +1,159 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0d1f16" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1f16">
   <title>Ghibli NFC Vinyl Player</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0d1f16; color: #f4f7f5; padding: 20px; text-align: center; }
-    .bg-blur { position: fixed; inset: -20px; background-size: cover; background-position: center; filter: blur(28px) brightness(.45); z-index: 0; }
-    .card { position: relative; z-index: 1; background: rgba(18,24,22,.72); border: 1px solid rgba(255,255,255,.17); border-radius: 24px; box-shadow: 0 24px 48px rgba(0,0,0,.48); width: min(360px, calc(100vw - 32px)); padding: 30px 24px 26px; }
-    .vinyl-btn { background: none; border: 0; color: inherit; cursor: pointer; display: block; margin: 0 auto 24px; border-radius: 50%; }
-    .vinyl { width: 220px; height: 220px; max-width: 62vw; max-height: 62vw; border-radius: 50%; background: repeating-radial-gradient(circle, #202020 0 3px, #292929 4px 5px, #151515 6px 8px); box-shadow: 0 20px 35px #000b; display: grid; place-items: center; animation: spin 6s linear infinite paused; }
-    .vinyl.playing { animation-play-state: running; }
-    .vinyl-art { width: 96px; height: 96px; border-radius: 50%; background-size: cover; background-position: center; border: 5px solid #bcae83; position: relative; }
-    .vinyl-art::after { content: ""; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #111; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 24px; display: grid; place-items: center; color: #f4f7f5; background: #0d1f16; text-align: center; }
+    .backdrop { position: fixed; inset: -24px; z-index: -1; background: center / cover no-repeat; filter: blur(28px) brightness(.35); }
+    .player { width: min(390px, 100%); padding: 28px 24px 24px; border: 1px solid #ffffff2b; border-radius: 24px; background: #121816d9; box-shadow: 0 24px 48px #0008; }
+    .record-button { display: block; margin: 0 auto 22px; padding: 0; border: 0; border-radius: 50%; color: inherit; background: transparent; cursor: pointer; }
+    .record { width: min(220px, 62vw); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: repeating-radial-gradient(circle, #202020 0 3px, #292929 4px 5px, #151515 6px 8px); box-shadow: 0 20px 35px #000b, inset 0 0 0 2px #353535; animation: spin 6s linear infinite paused; }
+    .record.playing { animation-play-state: running; }
+    .label-art { width: 44%; aspect-ratio: 1; border: 5px solid #bcae83; border-radius: 50%; background: center / cover no-repeat; position: relative; }
+    .label-art::after { content: ""; position: absolute; width: 10px; height: 10px; top: 50%; left: 50%; border-radius: 50%; background: #111; transform: translate(-50%, -50%); }
     @keyframes spin { to { transform: rotate(360deg); } }
-    h1 { font-size: 1.4rem; line-height: 1.25; margin-bottom: 6px; }
-    .subtitle { font-size: .9rem; opacity: .78; margin-bottom: 15px; }
-    .transport-controls { display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; align-items: center; margin-bottom: 12px; }
-    .transport-btn { width: 48px; height: 48px; border: 0; border-radius: 50%; color: inherit; background: transparent; cursor: pointer; font-size: 1.2rem; }
-    .status-text { font-size: .8rem; line-height: 1.3; }
-    .time-labels { display: flex; justify-content: space-between; opacity: .75; font-size: .73rem; font-variant-numeric: tabular-nums; }
-    .progress-slider { width: 100%; accent-color: #bcae83; cursor: pointer; }
-    button:focus-visible, input:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
-    @media (prefers-reduced-motion: reduce) { .vinyl { animation-duration: .01ms; } }
+    h1 { margin: 0 0 5px; font-size: 1.4rem; line-height: 1.25; }
+    .subtitle { margin: 0 0 8px; opacity: .8; }
+    .filename { min-height: 2.4em; margin: 0 0 14px; opacity: .65; font-size: .72rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .chooser { width: 100%; margin: 0 0 16px; padding: 10px; border: 1px solid #ffffff40; border-radius: 8px; color: inherit; background: #18221d; }
+    .controls { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; margin-bottom: 12px; }
+    .control { width: 44px; height: 44px; border: 0; border-radius: 50%; color: inherit; background: transparent; font-size: 1.3rem; cursor: pointer; }
+    .control[aria-pressed="true"] { color: #e8d9ad; }
+    .status { min-width: 0; font-size: .8rem; line-height: 1.35; }
+    .times { display: flex; justify-content: space-between; opacity: .75; font-size: .73rem; font-variant-numeric: tabular-nums; }
+    input[type="range"] { display: block; width: 100%; accent-color: #bcae83; cursor: pointer; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .record { animation-duration: .01ms; } }
   </style>
 </head>
 <body>
-  <div class="bg-blur" id="bgBlur" aria-hidden="true"></div>
-  <main class="card">
-    <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="Play" aria-pressed="false">
-      <span class="vinyl" id="vinyl" aria-hidden="true"><span class="vinyl-art" id="vinylArt"></span></span>
+  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+  <main class="player">
+    <button class="record-button" id="playButton" type="button" aria-label="Play selected song" aria-pressed="false">
+      <span class="record" id="record" aria-hidden="true"><span class="label-art" id="labelArt"></span></span>
     </button>
-    <h1 id="title"></h1>
-    <p class="subtitle" id="subtitle"></p>
-    <div class="transport-controls" role="group" aria-label="Playback controls">
-      <button class="transport-btn" id="restartBtn" type="button" aria-label="Restart song" title="Restart">↺</button>
-      <span class="status-text" id="statusText" aria-live="polite">Loading…</span>
-      <button class="transport-btn" id="loopBtn" type="button" aria-label="Turn looping off" aria-pressed="true" title="Loop">⟲</button>
+    <h1 id="songTitle">Loading…</h1>
+    <p class="subtitle" id="movieTitle"></p>
+    <p class="filename" id="fileName"></p>
+    <label class="visually-hidden" for="cardSelect">Choose vinyl card</label>
+    <select class="chooser" id="cardSelect" aria-label="Choose vinyl card">
+      <option value="totoro1">Card 1 — Totoro Ending Theme</option>
+      <option value="noface1">Card 2 — Reprise</option>
+      <option value="chihiro">Card 3 — One Summer’s Day</option>
+      <option value="howls">Card 4 — Moonlight Flight</option>
+      <option value="castle">Card 5 — Always With Me</option>
+      <option value="ponyo">Card 6 — Hey, Let’s Go!</option>
+    </select>
+    <div class="controls" role="group" aria-label="Playback controls">
+      <button class="control" id="restartButton" type="button" aria-label="Restart song" title="Restart">↺</button>
+      <span class="status" id="status" aria-live="polite">Select a vinyl card or tap the record to play.</span>
+      <button class="control" id="loopButton" type="button" aria-label="Turn looping off" aria-pressed="true" title="Toggle loop">⟲</button>
     </div>
-    <div class="progress-wrap" role="group" aria-label="Song progress">
-      <div class="time-labels"><span id="elapsedTime">0:00</span><span id="remainingTime">-0:00</span></div>
-      <input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" step="1" aria-label="Seek through track" />
-    </div>
+    <div class="times"><span id="elapsed">0:00</span><span id="remaining">-0:00</span></div>
+    <input id="seek" type="range" min="0" max="100" value="0" step="1" aria-label="Seek through song">
+    <audio id="audio" preload="metadata"></audio>
   </main>
-  <audio id="audioPlayer" preload="metadata"></audio>
   <script>
+    // These filenames exactly match the audio files stored beside index.html.
     const tracks = {
-      totoro1: { title: "My Neighbor Totoro - Ending Theme", subtitle: "My Neighbor Totoro", image: "1.jpg", audio: "My Neighbor Totoro - Ending Theme Song - Nemurio.mp3" },
-      noface1: { title: "Reprise", subtitle: "Spirited Away", image: "2.jpg", audio: "Reprise (From 'Spirited Away') - Joe Hisaishi(1).mp3" },
-      chihiro: { title: "One Summer's Day", subtitle: "Spirited Away", image: "3.jpg", audio: "One Summer's Day (from 'Spirited Away') - Joe Hisaishi.mp3" },
-      howls: { title: "Moonlight Flight", subtitle: "My Neighbor Totoro", image: "4.jpg", audio: "Moonlight Flight (From ＂My Neighbor Totoro＂) - An Invitation.mp3" },
-      castle: { title: "Always With Me", subtitle: "Spirited Away", image: "5.jpg", audio: "Always With Me - Spirited Away (Piano) - rememberFM.mp3" },
-      ponyo: { title: "Hey, Let's Go!", subtitle: "My Neighbor Totoro", image: "6.jpg", audio: "Hey lets go! (English ver.) My Neighbor Totoro - Emdrawz.mp3" }
+      totoro1: { title: "My Neighbor Totoro - Ending Theme", movie: "My Neighbor Totoro", image: "1.jpg", file: "My Neighbor Totoro - Ending Theme Song - Nemurio.mp3" },
+      noface1: { title: "Reprise", movie: "Spirited Away", image: "2.jpg", file: "Reprise (From 'Spirited Away') - Joe Hisaishi(1).mp3" },
+      chihiro: { title: "One Summer's Day", movie: "Spirited Away", image: "3.jpg", file: "One Summer's Day (from 'Spirited Away') - Joe Hisaishi.mp3" },
+      howls: { title: "Moonlight Flight", movie: "My Neighbor Totoro", image: "4.jpg", file: "Moonlight Flight (From ＂My Neighbor Totoro＂) - An Invitation.mp3" },
+      castle: { title: "Always With Me", movie: "Spirited Away", image: "5.jpg", file: "Always With Me - Spirited Away (Piano) - rememberFM.mp3" },
+      ponyo: { title: "Hey, Let's Go!", movie: "My Neighbor Totoro", image: "6.jpg", file: "Hey lets go! (English ver.) My Neighbor Totoro - Emdrawz.mp3" }
     };
-    const aliases = { "1": "totoro1", card1: "totoro1", totoro: "totoro1", totoroending: "totoro1", "2": "noface1", card2: "noface1", reprise: "noface1", "3": "chihiro", card3: "chihiro", onesummersday: "chihiro", "4": "howls", card4: "howls", moonlightflight: "howls", "5": "castle", card5: "castle", alwayswithme: "castle", "6": "ponyo", card6: "ponyo", heyletsgo: "ponyo" };
+    const aliases = {
+      "1": "totoro1", card1: "totoro1", totoro: "totoro1", totoroending: "totoro1",
+      "2": "noface1", card2: "noface1", reprise: "noface1",
+      "3": "chihiro", card3: "chihiro", onesummersday: "chihiro",
+      "4": "howls", card4: "howls", moonlightflight: "howls",
+      "5": "castle", card5: "castle", alwayswithme: "castle",
+      "6": "ponyo", card6: "ponyo", heyletsgo: "ponyo"
+    };
     const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const params = new URLSearchParams(location.search);
-    // NFC cards have used several parameter names; accept them all and also legacy hash links.
-    const requested = ["card", "track", "song", "id", "cardId", "vinyl"].map(name => params.get(name)).find(value => value && value.trim())?.trim()
-      || decodeURIComponent(location.hash.slice(1)).trim();
-    const normalized = normalize(requested || "");
-    const key = requested ? (tracks[requested] ? requested : aliases[requested.toLowerCase()] || aliases[normalized]
-      || Object.keys(tracks).find(trackKey => normalize(trackKey) === normalized || normalize(tracks[trackKey].title) === normalized
-        || normalize(tracks[trackKey].audio.replace(/\.mp3$/i, "")) === normalized || normalize(tracks[trackKey].image.replace(/\.jpg$/i, "")) === normalized)) : "totoro1";
-    const data = tracks[key];
-    const audio = document.getElementById("audioPlayer"), status = document.getElementById("statusText"), vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), slider = document.getElementById("progressSlider"), loopBtn = document.getElementById("loopBtn");
-    if (!data) {
-      document.getElementById("title").textContent = "Unknown vinyl card";
-      status.textContent = `No song matches “${requested}”. Use card=1 through card=6.`;
-      vinylBtn.disabled = true;
-    } else {
-      document.title = `${data.title} | Ghibli Vinyl Player`;
-      document.getElementById("title").textContent = data.title;
-      document.getElementById("subtitle").textContent = data.subtitle;
-      vinylBtn.setAttribute("aria-label", `Play ${data.title}`);
-      document.getElementById("vinylArt").style.backgroundImage = `url("${encodeURI(data.image)}")`;
-      document.getElementById("bgBlur").style.backgroundImage = `url("${encodeURI(data.image)}")`;
-      // Encode the whole asset filename as one URL path segment (including punctuation and Unicode).
-      const audioUrl = new URL(encodeURIComponent(data.audio).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`), document.baseURI);
-      audio.src = audioUrl.href;
-      audio.load();
-      audio.loop = true;
-      let isSeeking = false;
-      function formatTime(seconds) { seconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; }
-      function setPlaying(playing) { vinyl.classList.toggle("playing", playing); vinylBtn.setAttribute("aria-pressed", String(playing)); vinylBtn.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${data.title}`); }
-      function playAudio() { const result = audio.play(); if (result && typeof result.catch === "function") result.catch(() => { setPlaying(false); status.textContent = `Unable to play ${data.title}. Check the MP3 file.`; }); }
-      vinylBtn.addEventListener("click", () => { if (audio.paused) playAudio(); else audio.pause(); });
-      document.getElementById("restartBtn").addEventListener("click", () => { audio.currentTime = 0; playAudio(); });
-      loopBtn.addEventListener("click", () => { audio.loop = !audio.loop; loopBtn.setAttribute("aria-pressed", String(audio.loop)); loopBtn.setAttribute("aria-label", audio.loop ? "Turn looping off" : "Turn looping on"); });
-      audio.addEventListener("playing", () => { setPlaying(true); status.textContent = `Playing ${data.title}`; });
-      audio.addEventListener("waiting", () => { setPlaying(false); status.textContent = `Loading ${data.title}…`; });
-      audio.addEventListener("pause", () => { setPlaying(false); if (audio.currentTime > 0 && !audio.ended) status.textContent = `Paused — ${data.title}`; });
-      audio.addEventListener("ended", () => { setPlaying(false); status.textContent = `${data.title} finished`; });
-      audio.addEventListener("loadedmetadata", () => { slider.max = Math.max(1, Math.floor(audio.duration || 1)); status.textContent = `Ready — tap the record to play ${data.title}`; });
-      audio.addEventListener("error", () => { setPlaying(false); status.textContent = `Could not load MP3: ${data.title}`; console.error("Audio failed to load:", audio.currentSrc, audio.error); });
-      audio.addEventListener("timeupdate", () => {
-        const current = audio.currentTime || 0, duration = audio.duration || 0;
-        document.getElementById("elapsedTime").textContent = formatTime(current);
-        document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - current))}`;
-        if (!isSeeking) slider.value = Math.floor(current);
-      });
-      slider.addEventListener("input", () => { isSeeking = true; const value = Number(slider.value), duration = audio.duration || 0; document.getElementById("elapsedTime").textContent = formatTime(value); document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - value))}`; });
-      slider.addEventListener("change", () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(slider.value); isSeeking = false; });
+    const params = new URLSearchParams(window.location.search);
+    const incoming = ["card", "track", "song", "id", "cardId", "vinyl"].map(name => params.get(name)).find(value => value && value.trim());
+    const hashValue = window.location.hash ? window.location.hash.slice(1) : "";
+    let requested = (incoming || hashValue || "1").trim();
+    try { requested = decodeURIComponent(requested.replace(/\+/g, " ")); } catch { /* Keep malformed input literal and show a useful fallback. */ }
+    const normalized = normalize(requested);
+    const selectedKey = tracks[requested] ? requested : aliases[requested.toLowerCase()] || aliases[normalized]
+      || Object.keys(tracks).find(key => normalize(key) === normalized || normalize(tracks[key].title) === normalized || normalize(tracks[key].file.replace(/\.mp3$/i, "")) === normalized);
+    const initialKey = selectedKey || "totoro1";
+    const audio = document.getElementById("audio");
+    const playButton = document.getElementById("playButton");
+    const record = document.getElementById("record");
+    const selector = document.getElementById("cardSelect");
+    const status = document.getElementById("status");
+    const seek = document.getElementById("seek");
+    const loopButton = document.getElementById("loopButton");
+    let currentKey = initialKey;
+    let isSeeking = false;
+
+    function formatTime(seconds) {
+      const safe = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
+      return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, "0")}`;
     }
+    function updatePlayState(playing) {
+      record.classList.toggle("playing", playing);
+      playButton.setAttribute("aria-pressed", String(playing));
+      playButton.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${tracks[currentKey].title}`);
+    }
+    function loadTrack(key, updateAddress = false) {
+      const track = tracks[key];
+      if (!track) return;
+      currentKey = key;
+      selector.value = key;
+      document.title = `${track.title} | Ghibli Vinyl Player`;
+      document.getElementById("songTitle").textContent = track.title;
+      document.getElementById("movieTitle").textContent = track.movie;
+      document.getElementById("fileName").textContent = `Audio file: ${track.file}`;
+      document.getElementById("labelArt").style.backgroundImage = `url(${JSON.stringify(track.image)})`;
+      document.getElementById("backdrop").style.backgroundImage = `url(${JSON.stringify(track.image)})`;
+      // Let the browser encode spaces, apostrophes, parentheses, and Unicode in each exact asset filename.
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.src = new URL(track.file, document.baseURI).href;
+      audio.load();
+      audio.currentTime = 0;
+      seek.value = "0";
+      seek.max = "100";
+      document.getElementById("elapsed").textContent = "0:00";
+      document.getElementById("remaining").textContent = "-0:00";
+      audio.loop = true;
+      loopButton.setAttribute("aria-pressed", "true");
+      loopButton.setAttribute("aria-label", "Turn looping off");
+      updatePlayState(false);
+      status.textContent = `Loading ${track.title}…`;
+      if (updateAddress) history.replaceState(null, "", `?card=${encodeURIComponent(key)}`);
+    }
+
+    selector.value = initialKey;
+    loadTrack(initialKey);
+    if (!selectedKey && incoming) status.textContent = `Card “${requested}” was not recognized; showing Card 1. Choose a card below.`;
+    selector.addEventListener("change", () => loadTrack(selector.value, true));
+    playButton.addEventListener("click", () => { if (audio.paused) audio.play().catch(() => { updatePlayState(false); status.textContent = `Unable to play ${tracks[currentKey].title}. Check that the MP3 file is available.`; }); else audio.pause(); });
+    document.getElementById("restartButton").addEventListener("click", () => { audio.currentTime = 0; audio.play().catch(() => { status.textContent = `Unable to play ${tracks[currentKey].title}.`; }); });
+    loopButton.addEventListener("click", () => { audio.loop = !audio.loop; loopButton.setAttribute("aria-pressed", String(audio.loop)); loopButton.setAttribute("aria-label", audio.loop ? "Turn looping off" : "Turn looping on"); });
+    audio.addEventListener("playing", () => { updatePlayState(true); status.textContent = `Playing ${tracks[currentKey].title}`; });
+    audio.addEventListener("pause", () => { updatePlayState(false); if (audio.currentTime > 0 && !audio.ended) status.textContent = `Paused — ${tracks[currentKey].title}`; });
+    audio.addEventListener("waiting", () => { status.textContent = `Loading ${tracks[currentKey].title}…`; });
+    audio.addEventListener("loadedmetadata", () => { seek.max = String(Math.max(1, Math.floor(audio.duration || 1))); status.textContent = `Ready — tap the record to play ${tracks[currentKey].title}`; });
+    audio.addEventListener("error", () => { updatePlayState(false); status.textContent = `Could not load audio file: ${tracks[currentKey].file}`; console.error("Audio load error:", audio.currentSrc, audio.error); });
+    audio.addEventListener("timeupdate", () => {
+      const current = audio.currentTime || 0, duration = audio.duration || 0;
+      document.getElementById("elapsed").textContent = formatTime(current);
+      document.getElementById("remaining").textContent = `-${formatTime(Math.max(0, duration - current))}`;
+      if (!isSeeking) seek.value = String(Math.floor(current));
+    });
+    seek.addEventListener("input", () => { isSeeking = true; const value = Number(seek.value); document.getElementById("elapsed").textContent = formatTime(value); document.getElementById("remaining").textContent = `-${formatTime(Math.max(0, (audio.duration || 0) - value))}`; });
+    seek.addEventListener("change", () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value); isSeeking = false; });
   </script>
 </body>
 </html>
