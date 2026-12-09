@@ -20,38 +20,28 @@
     h1 { margin: 0 0 5px; font-size: 1.4rem; line-height: 1.25; }
     .subtitle { margin: 0 0 8px; opacity: .8; }
     .filename { min-height: 2.4em; margin: 0 0 14px; opacity: .65; font-size: .72rem; line-height: 1.25; overflow-wrap: anywhere; }
-    .chooser { width: 100%; margin: 0 0 16px; padding: 10px; border: 1px solid #ffffff40; border-radius: 8px; color: inherit; background: #18221d; }
     .controls { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; margin-bottom: 12px; }
     .control { width: 44px; height: 44px; border: 0; border-radius: 50%; color: inherit; background: transparent; font-size: 1.3rem; cursor: pointer; }
     .control[aria-pressed="true"] { color: #e8d9ad; }
     .status { min-width: 0; font-size: .8rem; line-height: 1.35; }
     .times { display: flex; justify-content: space-between; opacity: .75; font-size: .73rem; font-variant-numeric: tabular-nums; }
     input[type="range"] { display: block; width: 100%; accent-color: #bcae83; cursor: pointer; }
-    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
     @media (prefers-reduced-motion: reduce) { .record { animation-duration: .01ms; } }
   </style>
 </head>
 <body>
   <div class="backdrop" id="backdrop" aria-hidden="true"></div>
   <main class="player">
-    <button class="record-button" id="playButton" type="button" aria-label="Play selected song" aria-pressed="false">
+    <button class="record-button" id="playButton" type="button" aria-label="Play song" aria-pressed="false">
       <span class="record" id="record" aria-hidden="true"><span class="label-art" id="labelArt"></span></span>
     </button>
     <h1 id="songTitle">Loading…</h1>
     <p class="subtitle" id="movieTitle"></p>
     <p class="filename" id="fileName"></p>
-    <label class="visually-hidden" for="cardSelect">Choose vinyl card</label>
-    <select class="chooser" id="cardSelect" aria-label="Choose vinyl card">
-      <option value="totoro1">Card 1 — Totoro Ending Theme</option>
-      <option value="noface1">Card 2 — Reprise</option>
-      <option value="chihiro">Card 3 — One Summer’s Day</option>
-      <option value="howls">Card 4 — Moonlight Flight</option>
-      <option value="castle">Card 5 — Always With Me</option>
-      <option value="ponyo">Card 6 — Hey, Let’s Go!</option>
-    </select>
     <div class="controls" role="group" aria-label="Playback controls">
       <button class="control" id="restartButton" type="button" aria-label="Restart song" title="Restart">↺</button>
-      <span class="status" id="status" aria-live="polite">Select a vinyl card or tap the record to play.</span>
+      <span class="status" id="status" aria-live="polite">Tap the record to play.</span>
       <button class="control" id="loopButton" type="button" aria-label="Turn looping off" aria-pressed="true" title="Toggle loop">⟲</button>
     </div>
     <div class="times"><span id="elapsed">0:00</span><span id="remaining">-0:00</span></div>
@@ -59,41 +49,25 @@
     <audio id="audio" preload="metadata"></audio>
   </main>
   <script>
-    // These filenames exactly match the audio files stored beside index.html.
+    // NFC cards use the fixed card codes 1–6; each code selects exactly one track and image.
+    // Asset filenames match the audio files stored beside index.html.
     const tracks = {
-      totoro1: { title: "My Neighbor Totoro - Ending Theme", movie: "My Neighbor Totoro", image: "1.jpg", file: "My Neighbor Totoro - Ending Theme Song - Nemurio.mp3" },
-      noface1: { title: "Reprise", movie: "Spirited Away", image: "2.jpg", file: "Reprise (From 'Spirited Away') - Joe Hisaishi(1).mp3" },
-      chihiro: { title: "One Summer's Day", movie: "Spirited Away", image: "3.jpg", file: "One Summer's Day (from 'Spirited Away') - Joe Hisaishi.mp3" },
-      howls: { title: "Moonlight Flight", movie: "My Neighbor Totoro", image: "4.jpg", file: "Moonlight Flight (From ＂My Neighbor Totoro＂) - An Invitation.mp3" },
-      castle: { title: "Always With Me", movie: "Spirited Away", image: "5.jpg", file: "Always With Me - Spirited Away (Piano) - rememberFM.mp3" },
-      ponyo: { title: "Hey, Let's Go!", movie: "My Neighbor Totoro", image: "6.jpg", file: "Hey lets go! (English ver.) My Neighbor Totoro - Emdrawz.mp3" }
+      "1": { title: "My Neighbor Totoro - Ending Theme", movie: "My Neighbor Totoro", image: "1.jpg", file: "My Neighbor Totoro - Ending Theme Song - Nemurio.mp3" },
+      "2": { title: "Reprise", movie: "Spirited Away", image: "2.jpg", file: "Reprise (From 'Spirited Away') - Joe Hisaishi(1).mp3" },
+      "3": { title: "Moonlight Flight", movie: "My Neighbor Totoro", image: "3.jpg", file: "Moonlight Flight (From ＂My Neighbor Totoro＂) - An Invitation.mp3" },
+      "4": { title: "One Summer's Day", movie: "Spirited Away", image: "4.jpg", file: "One Summer's Day (from 'Spirited Away') - Joe Hisaishi.mp3" },
+      "5": { title: "Hey, Let's Go!", movie: "My Neighbor Totoro", image: "5.jpg", file: "Hey lets go! (English ver.) My Neighbor Totoro - Emdrawz.mp3" },
+      "6": { title: "Always With Me", movie: "Spirited Away", image: "6.jpg", file: "Always With Me - Spirited Away (Piano) - rememberFM.mp3" }
     };
-    const aliases = {
-      "1": "totoro1", card1: "totoro1", totoro: "totoro1", totoroending: "totoro1",
-      "2": "noface1", card2: "noface1", reprise: "noface1",
-      "3": "chihiro", card3: "chihiro", onesummersday: "chihiro",
-      "4": "howls", card4: "howls", moonlightflight: "howls",
-      "5": "castle", card5: "castle", alwayswithme: "castle",
-      "6": "ponyo", card6: "ponyo", heyletsgo: "ponyo"
-    };
-    const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, "");
     const params = new URLSearchParams(window.location.search);
-    const incoming = ["card", "track", "song", "id", "cardId", "vinyl"].map(name => params.get(name)).find(value => value && value.trim());
-    const hashValue = window.location.hash ? window.location.hash.slice(1) : "";
-    let requested = (incoming || hashValue || "1").trim();
-    try { requested = decodeURIComponent(requested.replace(/\+/g, " ")); } catch { /* Keep malformed input literal and show a useful fallback. */ }
-    const normalized = normalize(requested);
-    const selectedKey = tracks[requested] ? requested : aliases[requested.toLowerCase()] || aliases[normalized]
-      || Object.keys(tracks).find(key => normalize(key) === normalized || normalize(tracks[key].title) === normalized || normalize(tracks[key].file.replace(/\.mp3$/i, "")) === normalized);
-    const initialKey = selectedKey || "totoro1";
+    const requested = params.get("card") || "1";
+    const track = tracks[requested];
     const audio = document.getElementById("audio");
     const playButton = document.getElementById("playButton");
     const record = document.getElementById("record");
-    const selector = document.getElementById("cardSelect");
     const status = document.getElementById("status");
     const seek = document.getElementById("seek");
     const loopButton = document.getElementById("loopButton");
-    let currentKey = initialKey;
     let isSeeking = false;
 
     function formatTime(seconds) {
@@ -103,57 +77,78 @@
     function updatePlayState(playing) {
       record.classList.toggle("playing", playing);
       playButton.setAttribute("aria-pressed", String(playing));
-      playButton.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${tracks[currentKey].title}`);
+      playButton.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${track.title}`);
     }
-    function loadTrack(key, updateAddress = false) {
-      const track = tracks[key];
-      if (!track) return;
-      currentKey = key;
-      selector.value = key;
+
+    if (!track) {
+      document.getElementById("songTitle").textContent = "Unknown vinyl card";
+      document.getElementById("movieTitle").textContent = "This NFC link has an unrecognized card code.";
+      document.getElementById("fileName").textContent = "Use a card code from 1 to 6 in the ?card= parameter.";
+      status.textContent = "No song selected.";
+      playButton.disabled = true;
+      document.getElementById("restartButton").disabled = true;
+      loopButton.disabled = true;
+      seek.disabled = true;
+    } else {
       document.title = `${track.title} | Ghibli Vinyl Player`;
       document.getElementById("songTitle").textContent = track.title;
       document.getElementById("movieTitle").textContent = track.movie;
       document.getElementById("fileName").textContent = `Audio file: ${track.file}`;
       document.getElementById("labelArt").style.backgroundImage = `url(${JSON.stringify(track.image)})`;
       document.getElementById("backdrop").style.backgroundImage = `url(${JSON.stringify(track.image)})`;
-      // Let the browser encode spaces, apostrophes, parentheses, and Unicode in each exact asset filename.
-      audio.pause();
-      audio.removeAttribute("src");
+      // URL() safely encodes spaces, apostrophes, parentheses, and Unicode in the exact asset filename.
       audio.src = new URL(track.file, document.baseURI).href;
-      audio.load();
-      audio.currentTime = 0;
-      seek.value = "0";
-      seek.max = "100";
-      document.getElementById("elapsed").textContent = "0:00";
-      document.getElementById("remaining").textContent = "-0:00";
       audio.loop = true;
-      loopButton.setAttribute("aria-pressed", "true");
-      loopButton.setAttribute("aria-label", "Turn looping off");
-      updatePlayState(false);
       status.textContent = `Loading ${track.title}…`;
-      if (updateAddress) history.replaceState(null, "", `?card=${encodeURIComponent(key)}`);
-    }
 
-    selector.value = initialKey;
-    loadTrack(initialKey);
-    if (!selectedKey && incoming) status.textContent = `Card “${requested}” was not recognized; showing Card 1. Choose a card below.`;
-    selector.addEventListener("change", () => loadTrack(selector.value, true));
-    playButton.addEventListener("click", () => { if (audio.paused) audio.play().catch(() => { updatePlayState(false); status.textContent = `Unable to play ${tracks[currentKey].title}. Check that the MP3 file is available.`; }); else audio.pause(); });
-    document.getElementById("restartButton").addEventListener("click", () => { audio.currentTime = 0; audio.play().catch(() => { status.textContent = `Unable to play ${tracks[currentKey].title}.`; }); });
-    loopButton.addEventListener("click", () => { audio.loop = !audio.loop; loopButton.setAttribute("aria-pressed", String(audio.loop)); loopButton.setAttribute("aria-label", audio.loop ? "Turn looping off" : "Turn looping on"); });
-    audio.addEventListener("playing", () => { updatePlayState(true); status.textContent = `Playing ${tracks[currentKey].title}`; });
-    audio.addEventListener("pause", () => { updatePlayState(false); if (audio.currentTime > 0 && !audio.ended) status.textContent = `Paused — ${tracks[currentKey].title}`; });
-    audio.addEventListener("waiting", () => { status.textContent = `Loading ${tracks[currentKey].title}…`; });
-    audio.addEventListener("loadedmetadata", () => { seek.max = String(Math.max(1, Math.floor(audio.duration || 1))); status.textContent = `Ready — tap the record to play ${tracks[currentKey].title}`; });
-    audio.addEventListener("error", () => { updatePlayState(false); status.textContent = `Could not load audio file: ${tracks[currentKey].file}`; console.error("Audio load error:", audio.currentSrc, audio.error); });
-    audio.addEventListener("timeupdate", () => {
-      const current = audio.currentTime || 0, duration = audio.duration || 0;
-      document.getElementById("elapsed").textContent = formatTime(current);
-      document.getElementById("remaining").textContent = `-${formatTime(Math.max(0, duration - current))}`;
-      if (!isSeeking) seek.value = String(Math.floor(current));
-    });
-    seek.addEventListener("input", () => { isSeeking = true; const value = Number(seek.value); document.getElementById("elapsed").textContent = formatTime(value); document.getElementById("remaining").textContent = `-${formatTime(Math.max(0, (audio.duration || 0) - value))}`; });
-    seek.addEventListener("change", () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value); isSeeking = false; });
+      playButton.addEventListener("click", () => {
+        if (audio.paused) audio.play().catch(() => {
+          updatePlayState(false);
+          status.textContent = `Unable to play ${track.title}. Check that the MP3 file is available.`;
+        });
+        else audio.pause();
+      });
+      document.getElementById("restartButton").addEventListener("click", () => {
+        audio.currentTime = 0;
+        audio.play().catch(() => { status.textContent = `Unable to play ${track.title}.`; });
+      });
+      loopButton.addEventListener("click", () => {
+        audio.loop = !audio.loop;
+        loopButton.setAttribute("aria-pressed", String(audio.loop));
+        loopButton.setAttribute("aria-label", audio.loop ? "Turn looping off" : "Turn looping on");
+      });
+      audio.addEventListener("playing", () => { updatePlayState(true); status.textContent = `Playing ${track.title}`; });
+      audio.addEventListener("pause", () => {
+        updatePlayState(false);
+        if (audio.currentTime > 0 && !audio.ended) status.textContent = `Paused — ${track.title}`;
+      });
+      audio.addEventListener("waiting", () => { status.textContent = `Loading ${track.title}…`; });
+      audio.addEventListener("loadedmetadata", () => {
+        seek.max = String(Math.max(1, Math.floor(audio.duration || 1)));
+        status.textContent = `Ready — tap the record to play ${track.title}`;
+      });
+      audio.addEventListener("error", () => {
+        updatePlayState(false);
+        status.textContent = `Could not load audio file: ${track.file}`;
+        console.error("Audio load error:", audio.currentSrc, audio.error);
+      });
+      audio.addEventListener("timeupdate", () => {
+        const current = audio.currentTime || 0, duration = audio.duration || 0;
+        document.getElementById("elapsed").textContent = formatTime(current);
+        document.getElementById("remaining").textContent = `-${formatTime(Math.max(0, duration - current))}`;
+        if (!isSeeking) seek.value = String(Math.floor(current));
+      });
+      seek.addEventListener("input", () => {
+        isSeeking = true;
+        const value = Number(seek.value);
+        document.getElementById("elapsed").textContent = formatTime(value);
+        document.getElementById("remaining").textContent = `-${formatTime(Math.max(0, (audio.duration || 0) - value))}`;
+      });
+      seek.addEventListener("change", () => {
+        if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value);
+        isSeeking = false;
+      });
+    }
   </script>
 </body>
 </html>
