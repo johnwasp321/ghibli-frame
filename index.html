@@ -49,8 +49,7 @@
     <audio id="audio" preload="metadata"></audio>
   </main>
   <script>
-    // NFC cards use the fixed card codes 1–6; each code selects exactly one track and image.
-    // Asset filenames match the audio files stored beside index.html.
+    // Fixed NFC codes 1–6 are in the requested physical-card order.
     const tracks = {
       "1": { title: "My Neighbor Totoro - Ending Theme", movie: "My Neighbor Totoro", image: "1.jpg", file: "My Neighbor Totoro - Ending Theme Song - Nemurio.mp3" },
       "2": { title: "Reprise", movie: "Spirited Away", image: "2.jpg", file: "Reprise (From 'Spirited Away') - Joe Hisaishi(1).mp3" },
@@ -59,9 +58,23 @@
       "5": { title: "Hey, Let's Go!", movie: "My Neighbor Totoro", image: "5.jpg", file: "Hey lets go! (English ver.) My Neighbor Totoro - Emdrawz.mp3" },
       "6": { title: "Always With Me", movie: "Spirited Away", image: "6.jpg", file: "Always With Me - Spirited Away (Piano) - rememberFM.mp3" }
     };
+    // Accept the short codes already in NFC URLs and the previous site/card identifiers too.
+    const aliases = {
+      "1": "1", "card1": "1", "totoro1": "1", "totoro": "1", "totoroending": "1", "ending": "1", "endingtheme": "1", "myneighbortotoroendingtheme": "1",
+      "2": "2", "card2": "2", "noface1": "2", "reprise": "2",
+      "3": "3", "card3": "3", "howls": "3", "moon": "3", "moonlight": "3", "moonlightflight": "3",
+      "4": "4", "card4": "4", "chihiro": "4", "summer": "4", "onesummer": "4", "onesummersday": "4",
+      "5": "5", "card5": "5", "ponyo": "5", "heyletsgo": "5", "heyletsgoenglishversion": "5",
+      "6": "6", "card6": "6", "castle": "6", "always": "6", "alwayswithme": "6"
+    };
+    const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, "");
     const params = new URLSearchParams(window.location.search);
-    const requested = params.get("card") || "1";
-    const track = tracks[requested];
+    const rawCode = ["card", "track", "song", "id", "cardId", "vinyl"].map(name => params.get(name)).find(value => value && value.trim())
+      || window.location.hash.slice(1) || "1";
+    let decodedCode = rawCode.trim();
+    try { decodedCode = decodeURIComponent(decodedCode.replace(/\+/g, " ")); } catch { /* Keep malformed input literal. */ }
+    const code = aliases[normalize(decodedCode)];
+    const track = code ? tracks[code] : null;
     const audio = document.getElementById("audio");
     const playButton = document.getElementById("playButton");
     const record = document.getElementById("record");
@@ -82,8 +95,8 @@
 
     if (!track) {
       document.getElementById("songTitle").textContent = "Unknown vinyl card";
-      document.getElementById("movieTitle").textContent = "This NFC link has an unrecognized card code.";
-      document.getElementById("fileName").textContent = "Use a card code from 1 to 6 in the ?card= parameter.";
+      document.getElementById("movieTitle").textContent = `Unrecognized NFC code: ${decodedCode}`;
+      document.getElementById("fileName").textContent = "Valid card codes are 1–6, or their song names.";
       status.textContent = "No song selected.";
       playButton.disabled = true;
       document.getElementById("restartButton").disabled = true;
@@ -96,7 +109,6 @@
       document.getElementById("fileName").textContent = `Audio file: ${track.file}`;
       document.getElementById("labelArt").style.backgroundImage = `url(${JSON.stringify(track.image)})`;
       document.getElementById("backdrop").style.backgroundImage = `url(${JSON.stringify(track.image)})`;
-      // URL() safely encodes spaces, apostrophes, parentheses, and Unicode in the exact asset filename.
       audio.src = new URL(track.file, document.baseURI).href;
       audio.loop = true;
       status.textContent = `Loading ${track.title}…`;
