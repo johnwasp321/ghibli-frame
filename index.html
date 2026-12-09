@@ -3,103 +3,133 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1f16" />
   <title>Ghibli NFC Vinyl Player</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0d1f16; color: #f4f7f5; padding: 20px; text-align: center; overflow: hidden; }
-    .bg-blur { position: fixed; inset: -20px; background-size: cover; background-position: center; filter: blur(28px) brightness(0.45); z-index: 0; }
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0d1f16; color: #f4f7f5; padding: 20px; text-align: center; overflow: hidden; }
+    .bg-blur { position: fixed; inset: -20px; background-size: cover; background-position: center; filter: blur(28px) brightness(.45); z-index: 0; pointer-events: none; }
+    .bg-shade { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(110deg, rgba(10,18,16,.48), rgba(7,11,10,.34)); }
     .light-dots { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
     .light-dot { position: absolute; left: var(--x); top: var(--y); width: var(--dot-size); height: var(--dot-size); border-radius: 50%; background: #fff8d8; opacity: 0; box-shadow: 0 0 5px 2px rgba(255,248,216,.55), 0 0 12px 5px rgba(255,248,216,.15); animation: drift-fade var(--duration) linear var(--delay) infinite; }
-    @keyframes drift-fade { 0% { opacity: 0; transform: translate3d(0,12px,0) scale(.5); } 16% { opacity: var(--peak-opacity); } 58% { opacity: var(--peak-opacity); } 100% { opacity: 0; transform: translate3d(var(--drift-x), -78px, 0) scale(1); } }
-    .track-changing { transition: opacity .42s ease, transform .42s ease; }
-    body.track-transition .track-changing { opacity: 0; transform: translateY(5px); }
-    .song-menu { position: fixed; top: 16px; left: 16px; z-index: 5; text-align: left; }
-    .menu-toggle { width: 28px; height: 28px; display: grid; place-items: center; color: #f4f7f5; background: transparent; border: none; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,.8)); }
-    .menu-toggle:focus-visible, .song-link:focus-visible, .transport-btn:focus-visible, .vinyl-btn:focus-visible, .progress-slider:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
-    .menu-toggle::before { content: ""; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid currentColor; transition: transform .2s ease; }
-    .menu-toggle[aria-expanded="true"]::before { transform: rotate(180deg); }
-    .song-menu-list { position: absolute; top: 34px; left: 0; width: min(290px, calc(100vw - 32px)); padding: 8px; display: grid; gap: 5px; list-style: none; background: transparent; border: none; opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.98); transform-origin: top left; transition: opacity .18s ease, transform .18s ease, visibility .18s; }
-    .song-menu.open .song-menu-list { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
-    .song-link { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 7px 10px; color: #f4f7f5; text-decoration: none; border-radius: 11px; font-size: .9rem; transition: background .15s ease; }
-    .song-link:hover, .song-link[aria-current="page"] { background: rgba(18,24,22,.78); }
-    .mini-vinyl { width: 64px; height: 64px; flex: 0 0 64px; display: grid; place-items: center; border: 2px solid #292929; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 2px, rgba(255,255,255,.08) 2.5px, transparent 3.4px), repeating-radial-gradient(circle, #191919 0 4px, #101010 4.5px 6px); box-shadow: 0 0 0 1px #070707, inset 0 0 12px #000, 0 3px 10px rgba(0,0,0,.5); }
-    .mini-vinyl-art { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #bcae83; background-size: cover; background-position: center; box-shadow: 0 0 0 1px #111; }
-    .card { position: relative; z-index: 2; background: rgba(18,24,22,.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.16); border-radius: 24px; box-shadow: 0 18px 40px rgba(0,0,0,.55); width: min(92vw, 360px); padding: 32px 22px 26px; }
-    .vinyl-btn { background: none; border: none; padding: 0; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; display: block; margin: 0 auto 24px; border-radius: 50%; }
-    .vinyl { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 34% 27%, rgba(255,255,255,.13) 0, rgba(255,255,255,.035) 13%, transparent 35%), radial-gradient(circle, #272727 0 62px, #202020 63px 88px, #181818 89px 105px, #0e0e0e 106px 109px); box-shadow: 0 20px 35px rgba(0,0,0,.7), inset 0 0 18px rgba(255,255,255,.08), inset 0 0 0 2px #292929; display: grid; place-items: center; position: relative; animation: spin 6s linear infinite paused; transition: transform .12s ease; }
+    @keyframes drift-fade { 0% { opacity: 0; transform: translate3d(0,12px,0) scale(.5); } 16%,58% { opacity: var(--peak-opacity); } 100% { opacity: 0; transform: translate3d(var(--drift-x),-78px,0) scale(1); } }
+    .card { position: relative; z-index: 2; background: rgba(18,24,22,.58); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.17); border-radius: 24px; box-shadow: 0 24px 48px rgba(0,0,0,.48); width: min(360px, calc(100vw - 32px)); padding: 30px 24px 26px; }
+    .vinyl-btn { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; display: block; margin: 0 auto 24px; border-radius: 50%; }
+    .vinyl-btn:focus-visible, .transport-btn:focus-visible, .progress-slider:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
+    .vinyl { width: 220px; height: 220px; max-width: 62vw; max-height: 62vw; border-radius: 50%; background: radial-gradient(circle at 34% 27%, rgba(255,255,255,.13) 0, rgba(255,255,255,.035) 13%, transparent 35%), radial-gradient(circle, #272727 0 62px, #202020 63px 88px, #181818 89px 105px, #0e0e0e 106px 109px); box-shadow: 0 20px 35px rgba(0,0,0,.7), inset 0 0 18px rgba(255,255,255,.08), inset 0 0 0 2px #292929; display: grid; place-items: center; position: relative; animation: spin 6s linear infinite paused; transition: transform .12s ease; }
     .vinyl::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 2px, rgba(255,255,255,.12) 2.5px, transparent 3px 7px); opacity: .7; }
-    .vinyl::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(125deg, rgba(255,255,255,.2), transparent 25% 63%, rgba(255,255,255,.055) 72%, transparent 76%), repeating-radial-gradient(circle, transparent 0 4px, rgba(255,255,255,.055) 4.5px 5px, transparent 5.5px 8px); mix-blend-mode: screen; opacity: .5; }
+    .vinyl::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(125deg, rgba(255,255,255,.2), transparent 25% 63%, rgba(255,255,255,.055) 72%, transparent 76%); mix-blend-mode: screen; opacity: .5; }
     .vinyl-btn:active .vinyl { transform: scale(.96); }
     .vinyl.playing { animation-play-state: running; }
-    .vinyl-art { width: 96px; height: 96px; border-radius: 50%; background-size: cover; background-position: center; border: 5px solid #bcae83; box-shadow: 0 0 0 3px #191919, inset 0 0 9px rgba(0,0,0,.7); position: relative; z-index: 2; overflow: hidden; }
-    .vinyl-hole { width: 12px; height: 12px; background: radial-gradient(circle at 35% 30%, #333, #050505 70%); border: 1px solid rgba(255,255,255,.45); border-radius: 50%; position: absolute; z-index: 4; }
-    @keyframes spin { 100% { transform: rotate(360deg); } }
-    h1 { font-size: 1.45rem; margin-bottom: 6px; letter-spacing: .3px; }
-    p.subtitle { font-size: .92rem; opacity: .78; margin-bottom: 15px; }
-    .transport-controls { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 12px; }
-    .transport-btn { width: 48px; height: 48px; padding: 8px; display: inline-flex; align-items: center; justify-content: center; color: rgba(244,247,245,.88); background: transparent; border: none; border-radius: 50%; cursor: pointer; transition: color .16s ease, transform .16s ease; }
-    .transport-btn:hover { color: #fff; transform: scale(1.1); }
+    .vinyl-art { width: 96px; height: 96px; border-radius: 50%; background-size: cover; background-position: center; border: 5px solid #bcae83; box-shadow: 0 0 0 3px #191919, inset 0 0 9px rgba(0,0,0,.7); position: relative; z-index: 1; }
+    .vinyl-hole { width: 12px; height: 12px; background: radial-gradient(circle at 35% 30%, #333, #050505 70%); border: 1px solid rgba(255,255,255,.45); border-radius: 50%; position: absolute; z-index: 2; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { font-size: 1.4rem; line-height: 1.25; margin-bottom: 6px; letter-spacing: .2px; }
+    .subtitle { font-size: .9rem; line-height: 1.4; opacity: .78; margin-bottom: 15px; }
+    .transport-controls { display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; align-items: center; width: 100%; margin-bottom: 12px; }
+    .transport-btn { width: 48px; height: 48px; display: grid; place-items: center; padding: 8px; border: 0; border-radius: 50%; color: rgba(244,247,245,.9); background: transparent; cursor: pointer; transition: color .16s ease, transform .16s ease; }
+    .transport-btn:hover { color: #fff; transform: scale(1.08); }
     .transport-btn[aria-pressed="true"] { color: #e8d9ad; }
-    .transport-btn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .status-text { flex: 1; color: rgba(244,247,245,.78); font-size: .82rem; letter-spacing: .1px; white-space: nowrap; }
+    .transport-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .status-text { min-width: 0; color: rgba(244,247,245,.82); font-size: .8rem; line-height: 1.3; }
     .progress-wrap { width: 100%; margin: 0 auto; }
-    .time-labels { display: flex; justify-content: space-between; color: rgba(244,247,245,.72); font-size: .75rem; font-variant-numeric: tabular-nums; margin-bottom: 3px; }
-    .progress-slider { display: block; width: 100%; height: 12px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; touch-action: pan-y; }
-    .progress-slider::-webkit-slider-runnable-track { height: 2px; border-radius: 999px; background: linear-gradient(to right, #d5c59a 0 var(--progress, 0%), rgba(255,255,255,.25) var(--progress, 0%) 100%); }
-    .progress-slider::-moz-range-track { height: 2px; border-radius: 999px; background: rgba(255,255,255,.25); }
+    .time-labels { display: flex; justify-content: space-between; color: rgba(244,247,245,.75); font-size: .73rem; font-variant-numeric: tabular-nums; margin-bottom: 3px; }
+    .progress-slider { display: block; width: 100%; height: 14px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; touch-action: pan-y; }
+    .progress-slider::-webkit-slider-runnable-track { height: 2px; border-radius: 999px; background: linear-gradient(to right, #d5c59a 0 var(--progress,0%), rgba(255,255,255,.3) var(--progress,0%) 100%); }
+    .progress-slider::-moz-range-track { height: 2px; border-radius: 999px; background: rgba(255,255,255,.3); }
     .progress-slider::-moz-range-progress { height: 2px; border-radius: 999px; background: #d5c59a; }
-    .progress-slider::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -4px; appearance: none; -webkit-appearance: none; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; box-shadow: 0 1px 5px rgba(0,0,0,.5); }
-    .progress-slider::-moz-range-thumb { width: 8px; height: 8px; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; box-shadow: 0 1px 5px rgba(0,0,0,.5); }
-    .hidden-audio { position: fixed; bottom: 0; right: 0; width: 10px; height: 10px; opacity: .001; pointer-events: none; overflow: hidden; }
-    @media (max-width: 420px) { .song-menu { top: 12px; left: 12px; } .song-menu-list { width: min(280px, calc(100vw - 24px)); } .mini-vinyl { width: 58px; height: 58px; flex-basis: 58px; } .mini-vinyl-art { width: 28px; height: 28px; } .card { padding: 24px 18px 22px; } .vinyl { width: 200px; height: 200px; } .vinyl-art { width: 88px; height: 88px; } }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } .light-dot { display: none; } }
+    .progress-slider::-webkit-slider-thumb { width: 10px; height: 10px; margin-top: -4px; appearance: none; -webkit-appearance: none; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
+    .progress-slider::-moz-range-thumb { width: 10px; height: 10px; border: 1px solid #f4f7f5; border-radius: 50%; background: #bcae83; }
+    @media (max-width: 420px) { .card { padding: 24px 18px 22px; } .vinyl { width: min(200px, 58vw); height: min(200px, 58vw); } .vinyl-art { width: 88px; height: 88px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } .light-dots { display: none; } .vinyl { animation-duration: .01ms; } }
   </style>
 </head>
 <body>
-  <div class="bg-blur" id="bgBlur"></div>
+  <div class="bg-blur" id="bgBlur" aria-hidden="true"></div>
+  <div class="bg-shade" aria-hidden="true"></div>
   <div class="light-dots" id="lightDots" aria-hidden="true"></div>
-  <nav class="song-menu" id="songMenu" aria-label="Choose a song">
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open song menu" aria-expanded="false" aria-controls="songMenuList"></button>
-    <ul class="song-menu-list" id="songMenuList"></ul>
-  </nav>
   <main class="card">
-    <button class="vinyl-btn" id="vinylBtn" aria-label="Play or Pause" aria-pressed="false"><div class="vinyl" id="vinyl"><div class="vinyl-art track-changing" id="vinylArt"></div><div class="vinyl-hole"></div></div></button>
-    <h1 class="track-changing" id="title">Song Title</h1><p class="subtitle track-changing" id="subtitle">Artist / Movie</p>
-    <div class="transport-controls" aria-label="Playback controls"><button class="transport-btn" id="restartBtn" type="button" aria-label="Restart song" title="Restart song"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.61-3.89M2.5 2v4h4" /></svg></button><span class="status-text" id="statusText">Loading…</span><button class="transport-btn" id="loopBtn" type="button" aria-label="Turn looping off" aria-pressed="true" title="Loop"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5h6.25a2.25 2.25 0 0 1 0 4.5H8" /><path d="M10.5 11.5h-4.25a2.25 2.25 0 0 1 0-4.5H8" /><path d="M11.5 2.5 13.5 4.5 11.5 6.5M4.5 9.5 2.5 11.5 4.5 13.5" /></svg></button></div>
-    <div class="progress-wrap"><div class="time-labels"><span id="elapsedTime">0:00</span><span id="remainingTime">-0:00</span></div><input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek through track" /></div>
+    <button class="vinyl-btn" id="vinylBtn" type="button" aria-label="Play My Neighbor Totoro - Ending Theme Song" aria-pressed="false">
+      <span class="vinyl" id="vinyl" aria-hidden="true"><span class="vinyl-art" id="vinylArt"></span><span class="vinyl-hole"></span></span>
+    </button>
+    <h1 id="title"></h1>
+    <p class="subtitle" id="subtitle"></p>
+    <div class="transport-controls" role="group" aria-label="Playback controls">
+      <button class="transport-btn" id="restartBtn" type="button" aria-label="Restart song" title="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/><path d="M12 7v5l3 2"/></svg></button>
+      <span class="status-text" id="statusText" aria-live="polite">Loading…</span>
+      <button class="transport-btn" id="loopBtn" type="button" aria-label="Turn looping off" aria-pressed="true" title="Loop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a4 4 0 0 1 4 4v1M20 7l-3-3M20 7l-3 3M20 17H8a4 4 0 0 1-4-4v-1M4 17l3-3M4 17l3 3"/></svg></button>
+    </div>
+    <div class="progress-wrap" role="group" aria-label="Song progress">
+      <div class="time-labels"><span id="elapsedTime">0:00</span><span id="remainingTime">-0:00</span></div>
+      <input class="progress-slider" id="progressSlider" type="range" min="0" max="100" value="0" step="1" aria-label="Seek through track" style="--progress:0%" />
+    </div>
   </main>
-  <div class="hidden-audio"><div id="ytplayer"></div></div>
+  <audio id="audioPlayer" preload="metadata"></audio>
   <script>
-    const cards = { totoro1: { title: "My Neighbour Totoro", subtitle: "My Neighbor Totoro • Joe Hisaishi", image: "1.jpg", videoId: "2x2XA5PBRxQ" }, noface1: { title: "Reprise", subtitle: "Spirited Away • Joe Hisaishi", image: "2.jpg", videoId: "Be2MbY73yM4" }, chihiro: { title: "One Summer's Day", subtitle: "Spirited Away • Joe Hisaishi", image: "3.jpg", videoId: "QDjwqSgYkM8" }, howls: { title: "Merry Go Round", subtitle: "Howl's Moving Castle • Joe Hisaishi", image: "4.jpg", videoId: "xKZ8M5s0wQc" }, castle: { title: "The Legend of Ashitaka", subtitle: "Princess Mononoke • Joe Hisaishi", image: "5.jpg", videoId: "g2CRJQnZ7nA" }, ponyo: { title: "Ponyo on the Cliff", subtitle: "Ponyo • Joe Hisaishi", image: "6.jpg", videoId: "dV8TQwEWYXM" } };
-    const params = new URLSearchParams(location.search), requestedKey = params.get("card") || "totoro1", selectedKey = cards[requestedKey] ? requestedKey : "totoro1", data = cards[selectedKey];
-    const songMenu = document.getElementById("songMenu"), menuToggle = document.getElementById("menuToggle"), songMenuList = document.getElementById("songMenuList");
-    Object.entries(cards).forEach(([key, card]) => { const item = document.createElement("li"), link = document.createElement("a"); link.className = "song-link"; link.href = `?card=${encodeURIComponent(key)}`; if (key === selectedKey) link.setAttribute("aria-current", "page"); link.innerHTML = `<span class="mini-vinyl"><span class="mini-vinyl-art" style="background-image:url('${card.image}')"></span></span><span>${card.title}<br><small>${card.subtitle}</small></span>`; item.appendChild(link); songMenuList.appendChild(item); });
-    menuToggle.addEventListener("click", () => { const isOpen = songMenu.classList.toggle("open"); menuToggle.setAttribute("aria-expanded", String(isOpen)); menuToggle.setAttribute("aria-label", isOpen ? "Close song menu" : "Open song menu"); });
-    document.addEventListener("click", event => { if (!songMenu.contains(event.target)) { songMenu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open song menu"); } });
-    document.addEventListener("keydown", event => { if (event.key === "Escape") { songMenu.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false"); menuToggle.setAttribute("aria-label", "Open song menu"); menuToggle.focus(); } });
-    document.getElementById("title").textContent = data.title; document.getElementById("subtitle").textContent = data.subtitle;
-    const art = document.getElementById("vinylArt"), bgBlur = document.getElementById("bgBlur"), reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    art.style.backgroundImage = `url('${data.image}')`; bgBlur.style.backgroundImage = `url('${data.image}')`;
+    const tracks = {
+      totoro1: { title: "My Neighbor Totoro - Ending Theme", subtitle: "My Neighbor Totoro", image: "1.jpg", audio: "My Neighbor Totoro - Ending Theme Song - Nemurio.mp3" },
+      noface1: { title: "Reprise", subtitle: "Spirited Away", image: "2.jpg", audio: "Reprise (from 'Spirited Away') - Joe Hisaishi.mp3" },
+      chihiro: { title: "One Summer's Day", subtitle: "Spirited Away", image: "3.jpg", audio: "One Summer's Day (from 'Spirited Away') - Joe Hisaishi.mp3" },
+      howls: { title: "Moonlight Flight", subtitle: "My Neighbor Totoro", image: "4.jpg", audio: "Moonlight Flight (From ＂My Neighbor Totoro＂) - An Invitation.mp3" },
+      castle: { title: "Always With Me", subtitle: "Spirited Away", image: "5.jpg", audio: "Always With Me - Spirited Away (Piano) - rememberFM.mp3" },
+      ponyo: { title: "Hey, Let's Go!", subtitle: "My Neighbor Totoro", image: "6.jpg", audio: "Hey lets go! (English ver.) My Neighbor Totoro - Emdrawz.mp3" }
+    };
+    const params = new URLSearchParams(location.search);
+    const requestedKey = params.get("card") || "totoro1";
+    const key = tracks[requestedKey] ? requestedKey : "totoro1";
+    const data = tracks[key];
+    const audio = document.getElementById("audioPlayer"), status = document.getElementById("statusText"), vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), slider = document.getElementById("progressSlider"), loopBtn = document.getElementById("loopBtn");
+    document.title = `${data.title} | Ghibli Vinyl Player`;
+    document.getElementById("title").textContent = data.title;
+    document.getElementById("subtitle").textContent = data.subtitle;
+    vinylBtn.setAttribute("aria-label", `Play ${data.title}`);
+    document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`;
+    document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
+    audio.src = encodeURI(data.audio);
+    audio.loop = true;
+    let isSeeking = false;
+    function formatTime(seconds) { seconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; }
+    function setPlaying(playing) { vinyl.classList.toggle("playing", playing); vinylBtn.setAttribute("aria-pressed", String(playing)); vinylBtn.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${data.title}`); }
+    function playAudio() { const result = audio.play(); if (result && typeof result.catch === "function") result.catch(() => { setPlaying(false); status.textContent = `Unable to play ${data.title}. Check the MP3 file.`; }); }
+    vinylBtn.addEventListener("click", () => { if (audio.paused) playAudio(); else audio.pause(); });
+    document.getElementById("restartBtn").addEventListener("click", () => { audio.currentTime = 0; playAudio(); });
+    loopBtn.addEventListener("click", () => { audio.loop = !audio.loop; loopBtn.setAttribute("aria-pressed", String(audio.loop)); loopBtn.setAttribute("aria-label", audio.loop ? "Turn looping off" : "Turn looping on"); });
+    audio.addEventListener("playing", () => { setPlaying(true); status.textContent = `Playing ${data.title}`; });
+    audio.addEventListener("waiting", () => { setPlaying(false); status.textContent = `Loading ${data.title}…`; });
+    audio.addEventListener("pause", () => { setPlaying(false); if (audio.currentTime > 0 && !audio.ended) status.textContent = `Paused — ${data.title}`; });
+    audio.addEventListener("ended", () => { setPlaying(false); status.textContent = `${data.title} finished`; });
+    audio.addEventListener("loadedmetadata", () => { slider.max = Math.max(1, Math.floor(audio.duration || 1)); status.textContent = `Ready — tap the record to play ${data.title}`; });
+    audio.addEventListener("error", () => { setPlaying(false); status.textContent = `MP3 could not be loaded: ${data.title}`; });
+    audio.addEventListener("timeupdate", () => {
+      const current = audio.currentTime || 0, duration = audio.duration || 0;
+      document.getElementById("elapsedTime").textContent = formatTime(current);
+      document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - current))}`;
+      if (!isSeeking) { slider.value = Math.floor(current); slider.style.setProperty("--progress", `${duration ? current / duration * 100 : 0}%`); }
+    });
+    slider.addEventListener("input", () => {
+      isSeeking = true;
+      const value = Number(slider.value), duration = audio.duration || 0;
+      document.getElementById("elapsedTime").textContent = formatTime(value);
+      document.getElementById("remainingTime").textContent = `-${formatTime(Math.max(0, duration - value))}`;
+      slider.style.setProperty("--progress", `${duration ? value / duration * 100 : 0}%`);
+    });
+    slider.addEventListener("change", () => { if (Number.isFinite(audio.duration)) audio.currentTime = Number(slider.value); isSeeking = false; });
 
-    songMenuList.addEventListener("click", event => { const link = event.target.closest("a.song-link"); if (!link || link.getAttribute("aria-current") === "page") return; const target = new URL(link.href); target.searchParams.set("card", new URL(link.href).searchParams.get("card") || "totoro1"); window.location.href = target.href; });
-
-    const lightDots = document.getElementById("lightDots");
-    function spawnLightDot() { if (reducedMotion.matches) return; const dot = document.createElement("span"); dot.className = "light-dot"; dot.style.setProperty("--x", `${3 + Math.random() * 94}%`); dot.style.setProperty("--y", `${18 + Math.random() * 78}%`); dot.style.setProperty("--dot-size", `${1.5 + Math.random() * 2.5}px`); dot.style.setProperty("--duration", `${7 + Math.random() * 8}s`); dot.style.setProperty("--delay", `${Math.random() * -12}s`); dot.style.setProperty("--peak-opacity", `${.35 + Math.random() * .55}`); dot.style.setProperty("--drift-x", `${-24 + Math.random() * 48}px`); lightDots.appendChild(dot); }
+    const lightDots = document.getElementById("lightDots"), reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function spawnLightDot() {
+      if (reducedMotion.matches) return;
+      const dot = document.createElement("span"); dot.className = "light-dot";
+      dot.style.setProperty("--x", `${3 + Math.random() * 94}%`);
+      dot.style.setProperty("--y", `${18 + Math.random() * 78}%`);
+      dot.style.setProperty("--dot-size", `${1.5 + Math.random() * 2.5}px`);
+      dot.style.setProperty("--duration", `${7 + Math.random() * 8}s`);
+      dot.style.setProperty("--delay", `${Math.random() * -12}s`);
+      dot.style.setProperty("--peak-opacity", `${.65 + Math.random() * .35}`);
+      dot.style.setProperty("--drift-x", `${-24 + Math.random() * 48}px`);
+      lightDots.appendChild(dot);
+    }
     for (let i = 0; i < 10; i++) window.setTimeout(spawnLightDot, i * 320);
     reducedMotion.addEventListener?.("change", event => { if (!event.matches) spawnLightDot(); else lightDots.replaceChildren(); });
-
-    let player, isPlaying = false, loopEnabled = true, isSeeking = false, duration = 0;
-    const vinyl = document.getElementById("vinyl"), vinylBtn = document.getElementById("vinylBtn"), statusText = document.getElementById("statusText"), loopBtn = document.getElementById("loopBtn"), progressSlider = document.getElementById("progressSlider"), elapsedTime = document.getElementById("elapsedTime"), remainingTime = document.getElementById("remainingTime");
-    function formatTime(seconds) { if (!Number.isFinite(seconds) || seconds < 0) seconds = 0; const whole = Math.floor(seconds); return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2,"0")}`; }
-    function updateProgress() { if (!player || typeof player.getCurrentTime !== "function") return; duration = player.getDuration() || duration; const current = player.getCurrentTime() || 0, remaining = duration - current; if (!isSeeking) { progressSlider.value = String(duration > 0 ? (current / duration) * 100 : 0); progressSlider.style.setProperty("--progress", `${duration > 0 ? (current / duration) * 100 : 0}%`); } elapsedTime.textContent = formatTime(current); remainingTime.textContent = `-${formatTime(remaining)}`; }
-    progressSlider.addEventListener("input", () => { isSeeking = true; const target = Number(progressSlider.value); progressSlider.style.setProperty("--progress", `${duration > 0 ? target / duration : 0}%`); elapsedTime.textContent = formatTime(duration * target / 100); remainingTime.textContent = `-${formatTime(duration - duration * target / 100)}`; });
-    progressSlider.addEventListener("change", () => { if (player && typeof player.seekTo === "function") player.seekTo(Number(progressSlider.value), true); isSeeking = false; updateProgress(); });
-    document.getElementById("restartBtn").addEventListener("click", () => { if (!player || typeof player.seekTo !== "function") return; player.seekTo(0, true); player.playVideo(); updateProgress(); });
-    loopBtn.addEventListener("click", () => { loopEnabled = !loopEnabled; loopBtn.setAttribute("aria-pressed", String(loopEnabled)); loopBtn.setAttribute("aria-label", loopEnabled ? "Turn looping off" : "Turn looping on"); if (player && typeof player.setLoop === "function") player.setLoop(loopEnabled); });
-    setInterval(updateProgress, 500);
-    const tag = document.createElement("script"); tag.src = ["https://", "www.youtube", ".com/iframe_api"].join(""); document.head.appendChild(tag);
-    window.onYouTubeIframeAPIReady = function () { player = new YT.Player("ytplayer", { height: "10", width: "10", videoId: data.videoId, playerVars: { playsinline: 1, rel: 0, loop: 0 }, events: { onReady: () => { statusText.textContent = "Ready"; }, onStateChange: event => { isPlaying = event.data === YT.PlayerState.PLAYING; vinyl.classList.toggle("playing", isPlaying); vinylBtn.setAttribute("aria-pressed", String(isPlaying)); statusText.textContent = isPlaying ? "Playing" : event.data === YT.PlayerState.PAUSED ? "Paused" : event.data === YT.PlayerState.ENDED ? "Ended" : "Ready"; if (loopEnabled && event.data === YT.PlayerState.ENDED) player.seekTo(0, true); } } }); };
-    vinylBtn.addEventListener("click", () => { if (!player || typeof player.playVideo !== "function") return; if (isPlaying) player.pauseVideo(); else player.playVideo(); });
   </script>
 </body>
 </html>
