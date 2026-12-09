@@ -85,7 +85,8 @@
     vinylBtn.setAttribute("aria-label", `Play ${data.title}`);
     document.getElementById("vinylArt").style.backgroundImage = `url('${data.image}')`;
     document.getElementById("bgBlur").style.backgroundImage = `url('${data.image}')`;
-    audio.src = encodeURI(data.audio);
+    function encodePathSegment(value) { return encodeURIComponent(value).replace(/[!'()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`); }
+    audio.src = new URL(data.audio.split("/").map(encodePathSegment).join("/"), document.baseURI).href;
     audio.loop = true;
     let isSeeking = false;
     function formatTime(seconds) { seconds = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0; return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`; }
@@ -99,7 +100,7 @@
     audio.addEventListener("pause", () => { setPlaying(false); if (audio.currentTime > 0 && !audio.ended) status.textContent = `Paused — ${data.title}`; });
     audio.addEventListener("ended", () => { setPlaying(false); status.textContent = `${data.title} finished`; });
     audio.addEventListener("loadedmetadata", () => { slider.max = Math.max(1, Math.floor(audio.duration || 1)); status.textContent = `Ready — tap the record to play ${data.title}`; });
-    audio.addEventListener("error", () => { setPlaying(false); status.textContent = `MP3 could not be loaded: ${data.title}`; });
+    audio.addEventListener("error", () => { setPlaying(false); status.textContent = `Could not load MP3: ${data.title}`; console.error("Audio failed to load:", audio.currentSrc, audio.error); });
     audio.addEventListener("timeupdate", () => {
       const current = audio.currentTime || 0, duration = audio.duration || 0;
       document.getElementById("elapsedTime").textContent = formatTime(current);
