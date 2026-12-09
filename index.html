@@ -9,10 +9,18 @@
     :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     * { box-sizing: border-box; }
     body { min-height: 100vh; margin: 0; padding: 24px; display: grid; place-items: center; color: #f4f7f5; background: #0d1f16; text-align: center; }
-    .backdrop { position: fixed; inset: -24px; z-index: -1; background: center / cover no-repeat; filter: blur(28px) brightness(.35); }
-    .player { width: min(390px, 100%); padding: 28px 24px 24px; border: 1px solid #ffffff2b; border-radius: 24px; background: #121816d9; box-shadow: 0 24px 48px #0008; }
-    .record-button { display: block; margin: 0 auto 22px; padding: 0; border: 0; border-radius: 50%; color: inherit; background: transparent; cursor: pointer; }
-    .record { width: min(220px, 62vw); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: repeating-radial-gradient(circle, #202020 0 3px, #292929 4px 5px, #151515 6px 8px); box-shadow: 0 20px 35px #000b, inset 0 0 0 2px #353535; animation: spin 6s linear infinite paused; }
+    .backdrop { position: fixed; inset: -24px; z-index: -2; background: center / cover no-repeat; filter: blur(28px) brightness(.35); }
+    .light-field { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .light-dot { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 7px 2px #c9efff, 0 0 16px 5px #8bd7ff88; opacity: 0; animation: drift-fade var(--life, 7s) ease-in-out forwards; }
+    @keyframes drift-fade {
+      0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(.65); }
+      12% { opacity: .95; }
+      76% { opacity: .8; }
+      100% { opacity: 0; transform: translate3d(var(--drift-x, 18px), var(--drift-y, -30px), 0) scale(1.15); }
+    }
+    .player { position: relative; z-index: 1; width: min(430px, 100%); padding: 24px 28px; border: 1px solid #ffffff2b; border-radius: 24px; background: #121816d9; box-shadow: 0 24px 48px #0008; }
+    .record-button { display: block; width: 100%; margin: 0 auto 18px; padding: 0; border: 0; border-radius: 50%; color: inherit; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .record { width: min(220px, 62vw); aspect-ratio: 1; margin: 0 auto; display: grid; place-items: center; border-radius: 50%; background: repeating-radial-gradient(circle, #202020 0 3px, #292929 4px 5px, #151515 6px 8px); box-shadow: 0 20px 35px #000b, inset 0 0 0 2px #353535; animation: spin 6s linear infinite paused; }
     .record.playing { animation-play-state: running; }
     .label-art { width: 44%; aspect-ratio: 1; border: 5px solid #bcae83; border-radius: 50%; background: center / cover no-repeat; position: relative; }
     .label-art::after { content: ""; position: absolute; width: 10px; height: 10px; top: 50%; left: 50%; border-radius: 50%; background: #111; transform: translate(-50%, -50%); }
@@ -25,13 +33,19 @@
     .control[aria-pressed="true"] { color: #e8d9ad; }
     .status { min-width: 0; font-size: .8rem; line-height: 1.35; }
     .times { display: flex; justify-content: space-between; opacity: .75; font-size: .73rem; font-variant-numeric: tabular-nums; }
-    input[type="range"] { display: block; width: 100%; accent-color: #bcae83; cursor: pointer; }
+    input[type="range"] { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 12px; margin: 0; padding: 0; background: transparent; cursor: pointer; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: #bcae83; }
+    input[type="range"]::-moz-range-track { height: 1px; background: #bcae83; }
+    input[type="range"]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 8px; height: 8px; margin-top: -3.5px; border: 0; border-radius: 50%; background: #e8d9ad; }
+    input[type="range"]::-moz-range-thumb { width: 8px; height: 8px; border: 0; border-radius: 50%; background: #e8d9ad; }
+    button:focus { outline: none; }
     button:focus-visible, input:focus-visible { outline: 2px solid #d5c59a; outline-offset: 3px; }
-    @media (prefers-reduced-motion: reduce) { .record { animation-duration: .01ms; } }
+    @media (prefers-reduced-motion: reduce) { .record { animation-duration: .01ms; } .light-dot { animation-duration: 12s; } }
   </style>
 </head>
 <body>
   <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+  <div class="light-field" id="lightField" aria-hidden="true"></div>
   <main class="player">
     <button class="record-button" id="playButton" type="button" aria-label="Play song" aria-pressed="false">
       <span class="record" id="record" aria-hidden="true"><span class="label-art" id="labelArt"></span></span>
@@ -49,6 +63,22 @@
     <audio id="audio" preload="metadata"></audio>
   </main>
   <script>
+    // One softly glowing particle is replaced whenever the previous one fades out.
+    const lightField = document.getElementById("lightField");
+    function addLightDot() {
+      const dot = document.createElement("span");
+      const life = 5500 + Math.random() * 5000;
+      dot.className = "light-dot";
+      dot.style.left = `${Math.random() * 96 + 2}%`;
+      dot.style.top = `${Math.random() * 94 + 3}%`;
+      dot.style.setProperty("--life", `${life}ms`);
+      dot.style.setProperty("--drift-x", `${Math.random() * 56 - 28}px`);
+      dot.style.setProperty("--drift-y", `${-18 - Math.random() * 52}px`);
+      dot.addEventListener("animationend", () => { dot.remove(); addLightDot(); }, { once: true });
+      lightField.appendChild(dot);
+    }
+    addLightDot();
+
     // Fixed NFC codes 1–6 are in the requested physical-card order.
     const tracks = {
       "1": { title: "My Neighbor Totoro - Ending Theme", movie: "My Neighbor Totoro", image: "1.jpg", file: "My Neighbor Totoro - Ending Theme Song - Nemurio.mp3" },
@@ -58,7 +88,7 @@
       "5": { title: "Hey, Let's Go!", movie: "My Neighbor Totoro", image: "5.jpg", file: "Hey lets go! (English ver.) My Neighbor Totoro - Emdrawz.mp3" },
       "6": { title: "Always With Me", movie: "Spirited Away", image: "6.jpg", file: "Always With Me - Spirited Away (Piano) - rememberFM.mp3" }
     };
-    // Accept the short codes already in NFC URLs and the previous site/card identifiers too.
+    // Accept short NFC codes and the known aliases in older NFC links.
     const aliases = {
       "1": "1", "card1": "1", "totoro1": "1", "totoro": "1", "totoroending": "1", "ending": "1", "endingtheme": "1", "myneighbortotoroendingtheme": "1",
       "2": "2", "card2": "2", "noface1": "2", "reprise": "2",
